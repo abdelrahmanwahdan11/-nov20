@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:iconly/iconly.dart';
 
 import '../../core/localization/app_localizations.dart';
+import '../../core/routes/app_router.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/gradient_background.dart';
 import '../../data/mock/mock_data.dart';
@@ -33,7 +34,7 @@ class _HomeExploreScreenState extends State<HomeExploreScreen> {
           actions: [
             IconButton(
               icon: const Icon(Icons.search),
-              onPressed: () => showSearch(context: context, delegate: GlobalSearchDelegate()),
+              onPressed: () => showSearch(context: context, delegate: GlobalSearchDelegate(l10n: l10n)),
             ),
           ],
         ),
@@ -89,10 +90,26 @@ class _HomeExploreScreenState extends State<HomeExploreScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _QuickAccessButton(label: l10n.t('matches'), icon: IconlyLight.calendar, onTap: () {}),
-                    _QuickAccessButton(label: l10n.t('standings'), icon: IconlyLight.graph, onTap: () => Navigator.of(context).pushNamed(StandingsScreen.routeName)),
-                    _QuickAccessButton(label: l10n.t('news'), icon: IconlyLight.paper, onTap: () => Navigator.of(context).pushNamed(NewsScreen.routeName)),
-                    _QuickAccessButton(label: l10n.t('clubs'), icon: IconlyLight.discovery, onTap: () {}),
+                    _QuickAccessButton(
+                      label: l10n.t('matches'),
+                      icon: IconlyLight.calendar,
+                      onTap: () => AppRouter.navController?.value = 1,
+                    ),
+                    _QuickAccessButton(
+                      label: l10n.t('standings'),
+                      icon: IconlyLight.graph,
+                      onTap: () => Navigator.of(context).pushNamed(StandingsScreen.routeName),
+                    ),
+                    _QuickAccessButton(
+                      label: l10n.t('news'),
+                      icon: IconlyLight.paper,
+                      onTap: () => Navigator.of(context).pushNamed(NewsScreen.routeName),
+                    ),
+                    _QuickAccessButton(
+                      label: l10n.t('clubs'),
+                      icon: IconlyLight.discovery,
+                      onTap: () => AppRouter.navController?.value = 2,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 24),

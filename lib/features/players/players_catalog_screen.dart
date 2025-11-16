@@ -22,7 +22,7 @@ class _PlayersCatalogScreenState extends State<PlayersCatalogScreen> {
   int _page = 0;
   bool _loading = true;
   bool _loadingMore = false;
-  String _position = 'All';
+  String _position = 'all';
 
   @override
   void initState() {
@@ -59,23 +59,32 @@ class _PlayersCatalogScreenState extends State<PlayersCatalogScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final filtered = _position == 'All' ? _players : _players.where((p) => p.position == _position).toList();
+    final filtered = _position == 'all' ? _players : _players.where((p) => p.position == _position).toList();
+    final positions = ['all', 'FWD', 'MID', 'DEF', 'GK'];
     return GradientBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: Column(
           children: [
             const SizedBox(height: 16),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(l10n.t('filter_position').toUpperCase(), style: Theme.of(context).textTheme.labelLarge),
+              ),
+            ),
+            const SizedBox(height: 8),
             SizedBox(
               height: 48,
               child: ListView(
                 scrollDirection: Axis.horizontal,
-                children: ['All', 'FWD', 'MID', 'DEF', 'GK']
+                children: positions
                     .map(
                       (pos) => Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                         child: ChoiceChip(
-                          label: Text(pos),
+                          label: Text(pos == 'all' ? l10n.t('filter_all') : pos),
                           selected: pos == _position,
                           onSelected: (_) => setState(() => _position = pos),
                         ),

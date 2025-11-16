@@ -17,18 +17,18 @@ class ClubsCatalogScreen extends StatefulWidget {
 }
 
 class _ClubsCatalogScreenState extends State<ClubsCatalogScreen> {
-  String _league = 'All';
-  String _country = 'All';
+  String _league = 'all';
+  String _country = 'all';
   String _sort = 'points';
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final leaguesSet = ['All', ...{for (final team in teams) team.league}];
-    final countriesSet = ['All', ...{for (final team in teams) team.country}];
+    final leaguesSet = ['all', ...{for (final team in teams) team.league}];
+    final countriesSet = ['all', ...{for (final team in teams) team.country}];
     final filtered = teams.where((team) {
-      final leagueMatch = _league == 'All' || team.league == _league;
-      final countryMatch = _country == 'All' || team.country == _country;
+      final leagueMatch = _league == 'all' || team.league == _league;
+      final countryMatch = _country == 'all' || team.country == _country;
       return leagueMatch && countryMatch;
     }).toList()
       ..sort((a, b) => _sort == 'points' ? b.points.compareTo(a.points) : a.name.compareTo(b.name));
@@ -39,24 +39,35 @@ class _ClubsCatalogScreenState extends State<ClubsCatalogScreen> {
           children: [
             const SizedBox(height: 16),
             _FilterRow(
-              title: 'League',
+              title: l10n.t('filter_league'),
               values: leaguesSet,
               selected: _league,
+              labelBuilder: (value) => value == 'all' ? l10n.t('filter_all') : value,
               onChanged: (value) => setState(() => _league = value),
             ),
             _FilterRow(
-              title: 'Country',
+              title: l10n.t('filter_country'),
               values: countriesSet,
               selected: _country,
+              labelBuilder: (value) => value == 'all' ? l10n.t('filter_all') : value,
               onChanged: (value) => setState(() => _country = value),
             ),
-            DropdownButton<String>(
-              value: _sort,
-              items: const [
-                DropdownMenuItem(value: 'points', child: Text('Points')),
-                DropdownMenuItem(value: 'alphabet', child: Text('A-Z')),
-              ],
-              onChanged: (value) => setState(() => _sort = value ?? 'points'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+              child: Row(
+                children: [
+                  Text('${l10n.t('sort_by')}: ', style: Theme.of(context).textTheme.labelLarge),
+                  const SizedBox(width: 8),
+                  DropdownButton<String>(
+                    value: _sort,
+                    items: [
+                      DropdownMenuItem(value: 'points', child: Text(l10n.t('sort_points'))),
+                      DropdownMenuItem(value: 'alphabet', child: Text(l10n.t('sort_alphabet'))),
+                    ],
+                    onChanged: (value) => setState(() => _sort = value ?? 'points'),
+                  ),
+                ],
+              ),
             ),
             Expanded(
               child: GridView.builder(
@@ -127,31 +138,48 @@ class _ClubsCatalogScreenState extends State<ClubsCatalogScreen> {
 }
 
 class _FilterRow extends StatelessWidget {
-  const _FilterRow({required this.title, required this.values, required this.selected, required this.onChanged});
+  const _FilterRow({
+    required this.title,
+    required this.values,
+    required this.selected,
+    required this.onChanged,
+    required this.labelBuilder,
+  });
 
   final String title;
   final List<String> values;
   final String selected;
   final ValueChanged<String> onChanged;
+  final String Function(String value) labelBuilder;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 48,
-      child: ListView.separated(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        scrollDirection: Axis.horizontal,
-        itemCount: values.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          final value = values[index];
-          return ChoiceChip(
-            label: Text(value),
-            selected: value == selected,
-            onSelected: (_) => onChanged(value),
-          );
-        },
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Text(title.toUpperCase(), style: Theme.of(context).textTheme.labelLarge),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 48,
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            scrollDirection: Axis.horizontal,
+            itemCount: values.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            itemBuilder: (context, index) {
+              final value = values[index];
+              return ChoiceChip(
+                label: Text(labelBuilder(value)),
+                selected: value == selected,
+                onSelected: (_) => onChanged(value),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

@@ -25,7 +25,7 @@ class _MatchesScreenState extends State<MatchesScreen> {
   bool _loadingMore = false;
   bool _hasMore = true;
   final _scrollController = ScrollController();
-  String _selectedLeague = 'All';
+  String _selectedLeague = 'all';
 
   @override
   void initState() {
@@ -77,8 +77,8 @@ class _MatchesScreenState extends State<MatchesScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final leaguesNames = ['All', ...{for (final match in matches) match.league}];
-    final filtered = _selectedLeague == 'All'
+    final leagueFilters = ['all', ...{for (final match in matches) match.league}];
+    final filtered = _selectedLeague == 'all'
         ? _list
         : _list.where((element) => element.league == _selectedLeague).toList();
     return GradientBackground(
@@ -93,16 +93,16 @@ class _MatchesScreenState extends State<MatchesScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 scrollDirection: Axis.horizontal,
                 itemBuilder: (context, index) {
-                  final name = leaguesNames[index];
+                  final name = leagueFilters[index];
                   final selected = name == _selectedLeague;
                   return ChoiceChip(
-                    label: Text(name),
+                    label: Text(name == 'all' ? l10n.t('filter_all') : name),
                     selected: selected,
                     onSelected: (_) => setState(() => _selectedLeague = name),
                   );
                 },
                 separatorBuilder: (_, __) => const SizedBox(width: 12),
-                itemCount: leaguesNames.length,
+                itemCount: leagueFilters.length,
               ),
             ),
             Expanded(

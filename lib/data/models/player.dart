@@ -9,6 +9,10 @@ class Player {
     this.goals = 0,
     this.assists = 0,
     this.rating = 0,
+    this.appearances = 0,
+    this.shots = 0,
+    this.chancesCreated = 0,
+    this.cleanSheets = 0,
   });
 
   final String id;
@@ -20,4 +24,8 @@ class Player {
   final int goals;
   final int assists;
   final double rating;
+  final int appearances;
+  final int shots;
+  final int chancesCreated;
+  final int cleanSheets;
 }

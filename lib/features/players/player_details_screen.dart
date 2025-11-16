@@ -74,16 +74,23 @@ class _Stats extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GridView.count(
+    final l10n = AppLocalizations.of(context);
+    final stats = [
+      MapEntry(l10n.t('goals'), '${player.goals}'),
+      MapEntry(l10n.t('assists'), '${player.assists}'),
+      MapEntry(l10n.t('appearances'), '${player.appearances}'),
+      MapEntry(l10n.t('rating'), player.rating.toStringAsFixed(1)),
+      MapEntry(l10n.t('chances_created'), '${player.chancesCreated}'),
+      MapEntry(l10n.t('shots'), '${player.shots}'),
+    ];
+    return GridView.builder(
       padding: const EdgeInsets.all(24),
-      crossAxisCount: 2,
-      childAspectRatio: 1.2,
-      children: [
-        _StatCard(label: 'Goals', value: '${player.goals}'),
-        _StatCard(label: 'Assists', value: '${player.assists}'),
-        _StatCard(label: 'Rating', value: player.rating.toStringAsFixed(1)),
-        const _StatCard(label: 'Shots', value: '55'),
-      ],
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, childAspectRatio: 1.2, crossAxisSpacing: 16, mainAxisSpacing: 16),
+      itemCount: stats.length,
+      itemBuilder: (context, index) {
+        final entry = stats[index];
+        return _StatCard(label: entry.key, value: entry.value);
+      },
     );
   }
 }
