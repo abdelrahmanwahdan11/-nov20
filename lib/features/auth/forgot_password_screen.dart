@@ -4,6 +4,7 @@ import 'package:iconly/iconly.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/gradient_background.dart';
+import '../../core/widgets/primary_button.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -14,7 +15,9 @@ class ForgotPasswordScreen extends StatefulWidget {
 }
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+  final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
+  bool _sending = false;
   bool _sent = false;
 
   @override
@@ -23,11 +26,20 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     super.dispose();
   }
 
-  Future<void> _submit() async {
-    setState(() => _sent = true);
+  Future<void> _submit(AppLocalizations l10n) async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _sending = true;
+    });
     await Future.delayed(const Duration(seconds: 1));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Reset link sent!')));
+    setState(() {
+      _sending = false;
+      _sent = true;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.t('reset_link_sent'))),
+    );
   }
 
   @override
@@ -37,23 +49,47 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: Center(
-          child: GlassCard(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(l10n.t('forgot_password'), style: Theme.of(context).textTheme.headlineSmall),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: _emailController,
-                  decoration: InputDecoration(
-                    labelText: l10n.t('email'),
-                    prefixIcon: const Icon(IconlyLight.message),
-                  ),
+            child: GlassCard(
+              padding: const EdgeInsets.all(24),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(IconlyBold.shield_done, size: 48, color: Theme.of(context).colorScheme.primary),
+                    const SizedBox(height: 12),
+                    Text(l10n.t('forgot_password'), style: Theme.of(context).textTheme.headlineSmall),
+                    const SizedBox(height: 16),
+                    Text(l10n.t('reset_description'), style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: InputDecoration(
+                        labelText: l10n.t('email'),
+                        prefixIcon: const Icon(IconlyLight.message),
+                      ),
+                      validator: (value) {
+                        if (value == null || !value.contains('@')) {
+                          return l10n.t('email_error');
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    PrimaryButton(
+                      label: _sent ? l10n.t('done') : l10n.t('send_link'),
+                      onPressed: _sending ? null : () => _submit(l10n),
+                    ),
+                    if (_sending) ...[
+                      const SizedBox(height: 16),
+                      const CircularProgressIndicator.adaptive(),
+                    ],
+                  ],
                 ),
-                const SizedBox(height: 16),
-                ElevatedButton(onPressed: _submit, child: Text(_sent ? '✓' : l10n.t('next'))),
-              ],
+              ),
             ),
           ),
         ),

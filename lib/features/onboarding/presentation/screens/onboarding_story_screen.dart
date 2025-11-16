@@ -51,7 +51,6 @@ class _OnboardingStoryScreenState extends State<OnboardingStoryScreen> {
   Future<void> _completeOnboarding() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('seen_onboarding', true);
-    await prefs.setString('auth_mode', 'guest');
     if (!mounted) return;
     Navigator.of(context).pushReplacementNamed(LoginScreen.routeName);
   }

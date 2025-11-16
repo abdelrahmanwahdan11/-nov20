@@ -1,15 +1,20 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:iconly/iconly.dart';
 
+import '../../core/controllers/live_ticker_controller.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/routes/app_router.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/gradient_background.dart';
 import '../../data/mock/mock_data.dart';
+import '../../data/models/live_ticker.dart';
+import '../../data/models/match.dart';
+import '../../data/models/player.dart';
+import '../../data/models/standing.dart';
+import '../comparison/comparison_screen.dart';
 import '../matches/match_details_screen.dart';
 import '../news/news_screen.dart';
+import '../players/player_details_screen.dart';
 import '../search/global_search_delegate.dart';
 import '../standings/standings_screen.dart';
 
@@ -21,11 +26,24 @@ class HomeExploreScreen extends StatefulWidget {
 }
 
 class _HomeExploreScreenState extends State<HomeExploreScreen> {
-  final _scoreStream = Stream<int>.periodic(const Duration(seconds: 2), (count) => Random().nextInt(5));
+  late final LiveTickerController _tickerController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tickerController = LiveTickerController(matches.first);
+  }
+
+  @override
+  void dispose() {
+    _tickerController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final featured = matches.first;
     return GradientBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -43,12 +61,63 @@ class _HomeExploreScreenState extends State<HomeExploreScreen> {
             ListView(
               padding: const EdgeInsets.all(24),
               children: [
-                _HeroCard(stream: _scoreStream),
+                ValueListenableBuilder<LiveTickerSnapshot>(
+                  valueListenable: _tickerController.notifier,
+                  builder: (context, snapshot, _) {
+                    return Column(
+                      children: [
+                        _HeroCard(match: featured, snapshot: snapshot),
+                        const SizedBox(height: 16),
+                        _LiveTickerStrip(match: featured, snapshot: snapshot),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _MiniStatCard(
+                                label: l10n.t('possession'),
+                                home: '${snapshot.stats.possessionHome}%',
+                                away: '${snapshot.stats.possessionAway}%',
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _MiniStatCard(
+                                label: l10n.t('shots'),
+                                home: '${snapshot.stats.shotsHome}',
+                                away: '${snapshot.stats.shotsAway}',
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _MiniStatCard(
+                                label: l10n.t('passes'),
+                                home: '${snapshot.stats.passesHome}',
+                                away: '${snapshot.stats.passesAway}',
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _MiniStatCard(
+                                label: l10n.t('danger_attacks'),
+                                home: '${snapshot.stats.dangerHome}',
+                                away: '${snapshot.stats.dangerAway}',
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    );
+                  },
+                ),
                 const SizedBox(height: 24),
                 Text(l10n.t('today_matches'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 12),
                 SizedBox(
-                  height: 180,
+                  height: 190,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: 6,
@@ -70,7 +139,15 @@ class _HomeExploreScreenState extends State<HomeExploreScreen> {
                                   _TeamColumn(name: match.home.name, logo: match.home.logoUrl, score: match.homeScore.toString()),
                                   Column(
                                     children: [
-                                      Text(match.status, style: const TextStyle(color: Colors.redAccent)),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(18),
+                                          color: match.status == 'LIVE' ? Theme.of(context).colorScheme.error : Colors.green,
+                                        ),
+                                        child: Text(match.status, style: const TextStyle(fontWeight: FontWeight.bold)),
+                                      ),
+                                      const SizedBox(height: 6),
                                       Text('${match.dateTime.hour}:${match.dateTime.minute.toString().padLeft(2, '0')}'),
                                     ],
                                   ),
@@ -98,7 +175,9 @@ class _HomeExploreScreenState extends State<HomeExploreScreen> {
                     _QuickAccessButton(
                       label: l10n.t('standings'),
                       icon: IconlyLight.graph,
-                      onTap: () => Navigator.of(context).pushNamed(StandingsScreen.routeName),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const StandingsScreen()),
+                      ),
                     ),
                     _QuickAccessButton(
                       label: l10n.t('news'),
@@ -111,6 +190,30 @@ class _HomeExploreScreenState extends State<HomeExploreScreen> {
                       onTap: () => AppRouter.navController?.value = 2,
                     ),
                   ],
+                ),
+                const SizedBox(height: 24),
+                _StandingsPreview(title: l10n.t('standings_snapshot')),
+                const SizedBox(height: 24),
+                _SpotlightCarousel(title: l10n.t('spotlight_players')),
+                const SizedBox(height: 24),
+                GlassCard(
+                  onTap: () => Navigator.of(context).pushNamed(ComparisonScreen.routeName),
+                  child: Row(
+                    children: [
+                      const Icon(IconlyLight.swap),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(l10n.t('comparison'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                            Text(l10n.t('compare_mode')),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 24),
                 SizedBox(
@@ -158,7 +261,15 @@ class _HomeExploreScreenState extends State<HomeExploreScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
                   builder: (context) => Padding(
                     padding: const EdgeInsets.all(24),
-                    child: Text(l10n.t('ai_insights'), style: Theme.of(context).textTheme.bodyLarge),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.t('ai_insights'), style: Theme.of(context).textTheme.titleMedium),
+                        const SizedBox(height: 12),
+                        Text('${l10n.t('match_day_live')} · Nova AI'),
+                      ],
+                    ),
                   ),
                 ),
                 child: const Icon(IconlyBold.info_square),
@@ -172,13 +283,14 @@ class _HomeExploreScreenState extends State<HomeExploreScreen> {
 }
 
 class _HeroCard extends StatelessWidget {
-  const _HeroCard({required this.stream});
+  const _HeroCard({required this.match, required this.snapshot});
 
-  final Stream<int> stream;
+  final Match match;
+  final LiveTickerSnapshot snapshot;
 
   @override
   Widget build(BuildContext context) {
-    final match = matches.first;
+    final l10n = AppLocalizations.of(context);
     return GestureDetector(
       onTap: () => Navigator.of(context).pushNamed(MatchDetailsScreen.routeName, arguments: match),
       child: Transform(
@@ -198,45 +310,226 @@ class _HeroCard extends StatelessWidget {
               opacity: 0.3,
             ),
           ),
-          child: Stack(
-            children: [
-              Positioned(
-                top: 24,
-                left: 24,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.t('match_day_live'), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                Text(match.league),
+                const Spacer(),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Match Day Live', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 8),
-                    Text(match.league),
+                    _HeroTeam(name: match.home.name, score: snapshot.homeScore),
+                    Column(
+                      children: [
+                        Chip(
+                          label: Text('${snapshot.minute}${l10n.t('minute_suffix')}'),
+                          backgroundColor: Colors.black54,
+                          labelStyle: const TextStyle(color: Colors.white),
+                        ),
+                        Text(match.status, style: const TextStyle(color: Colors.redAccent)),
+                      ],
+                    ),
+                    _HeroTeam(name: match.away.name, score: snapshot.awayScore),
                   ],
                 ),
-              ),
-              Center(
-                child: StreamBuilder<int>(
-                  stream: stream,
-                  builder: (context, snapshot) {
-                    final score = snapshot.data ?? match.homeScore;
-                    return Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        _HeroTeam(name: match.home.name, score: score),
-                        Column(
-                          children: [
-                            const Icon(Icons.flash_on, color: Colors.redAccent),
-                            Text(match.status, style: const TextStyle(color: Colors.redAccent)),
-                          ],
-                        ),
-                        _HeroTeam(name: match.away.name, score: match.awayScore),
-                      ],
-                    );
-                  },
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _LiveTickerStrip extends StatelessWidget {
+  const _LiveTickerStrip({required this.match, required this.snapshot});
+
+  final Match match;
+  final LiveTickerSnapshot snapshot;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('${l10n.t('live_now')} • ${match.league}', style: Theme.of(context).textTheme.labelLarge),
+          const SizedBox(height: 8),
+          Text('${match.home.name} ${snapshot.homeScore} - ${snapshot.awayScore} ${match.away.name}'),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 52,
+            child: snapshot.events.isEmpty
+                ? Center(child: Text(l10n.t('no_events')))
+                : ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: snapshot.events.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 12),
+                    itemBuilder: (context, index) {
+                      final event = snapshot.events[index];
+                      return Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(18),
+                          color: Colors.white.withOpacity(0.08),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(event.type.icon, size: 18, color: event.type.color(Theme.of(context).colorScheme)),
+                            const SizedBox(width: 8),
+                            Text('${event.minute}${l10n.t('minute_suffix')}'),
+                            const SizedBox(width: 8),
+                            Text(event.description),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MiniStatCard extends StatelessWidget {
+  const _MiniStatCard({required this.label, required this.home, required this.away});
+
+  final String label;
+  final String home;
+  final String away;
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label.toUpperCase(), style: Theme.of(context).textTheme.labelSmall),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _StatValue(label: home, alignment: CrossAxisAlignment.start),
+              _StatValue(label: away, alignment: CrossAxisAlignment.end),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatValue extends StatelessWidget {
+  const _StatValue({required this.label, required this.alignment});
+
+  final String label;
+  final CrossAxisAlignment alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: alignment,
+      children: [
+        Text(label, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 4),
+        Container(height: 4, width: 48, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(12))),
+      ],
+    );
+  }
+}
+
+class _StandingsPreview extends StatelessWidget {
+  const _StandingsPreview({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = standings.take(4).toList();
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+              TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const StandingsScreen()),
+                ),
+                child: Text(AppLocalizations.of(context).t('view_details')),
+              ),
+            ],
+          ),
+          ...rows.map(
+            (row) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                children: [
+                  SizedBox(width: 24, child: Text('${row.position}')),
+                  Expanded(child: Text(row.teamName)),
+                  Text('${row.points}'),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SpotlightCarousel extends StatelessWidget {
+  const _SpotlightCarousel({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 210,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: players.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 16),
+            itemBuilder: (context, index) {
+              final Player player = players[index];
+              return SizedBox(
+                width: 170,
+                child: GlassCard(
+                  onTap: () => Navigator.of(context).pushNamed(PlayerDetailsScreen.routeName, arguments: player),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      const SizedBox(height: 12),
+                      CircleAvatar(radius: 36, backgroundImage: NetworkImage(player.photoUrl)),
+                      const SizedBox(height: 12),
+                      Text(player.name, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold)),
+                      Text(player.club, style: Theme.of(context).textTheme.bodySmall),
+                      const Spacer(),
+                      Text('${player.goals} ${AppLocalizations.of(context).t('goals')}'),
+                      const SizedBox(height: 12),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

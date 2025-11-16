@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/widgets/glass_card.dart';
+import '../../core/widgets/gradient_background.dart';
 import '../../data/mock/mock_data.dart';
 import '../../data/models/team.dart';
 import '../comparison/comparison_screen.dart';
@@ -15,54 +16,58 @@ class ClubDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        body: NestedScrollView(
-          headerSliverBuilder: (context, inner) {
-            return [
-              SliverAppBar(
-                expandedHeight: 260,
-                pinned: true,
-                flexibleSpace: FlexibleSpaceBar(
-                  title: Text(club.name),
-                  background: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Image.network(club.logoUrl, fit: BoxFit.cover),
-                      Container(color: Colors.black45),
-                      Align(
-                        alignment: Alignment.bottomCenter,
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 24),
-                          child: ElevatedButton(
-                            onPressed: () => Navigator.of(context).pushNamed(
-                              ComparisonScreen.routeName,
-                              arguments: club,
+    return GradientBackground(
+      child: DefaultTabController(
+        length: 3,
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: NestedScrollView(
+            headerSliverBuilder: (context, inner) {
+              return [
+                SliverAppBar(
+                  backgroundColor: Colors.transparent,
+                  expandedHeight: 260,
+                  pinned: true,
+                  flexibleSpace: FlexibleSpaceBar(
+                    title: Text(club.name),
+                    background: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image.network(club.logoUrl, fit: BoxFit.cover),
+                        Container(color: Colors.black45),
+                        Align(
+                          alignment: Alignment.bottomCenter,
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 24),
+                            child: ElevatedButton(
+                              onPressed: () => Navigator.of(context).pushNamed(
+                                ComparisonScreen.routeName,
+                                arguments: club,
+                              ),
+                              child: Text(l10n.t('compare')),
                             ),
-                            child: Text(l10n.t('compare')),
                           ),
                         ),
-                      ),
+                      ],
+                    ),
+                  ),
+                  bottom: TabBar(
+                    tabs: [
+                      Tab(text: l10n.t('ranking')),
+                      Tab(text: l10n.t('schedule')),
+                      Tab(text: l10n.t('videos')),
                     ],
                   ),
                 ),
-                bottom: TabBar(
-                  tabs: [
-                    Tab(text: 'Ranking'),
-                    Tab(text: 'Schedule'),
-                    Tab(text: 'Videos'),
-                  ],
-                ),
-              ),
-            ];
-          },
-          body: TabBarView(
-            children: [
-              _RankingTab(club: club),
-              _ScheduleTab(club: club),
-              const _VideosTab(),
-            ],
+              ];
+            },
+            body: TabBarView(
+              children: [
+                _RankingTab(club: club),
+                _ScheduleTab(club: club),
+                const _VideosTab(),
+              ],
+            ),
           ),
         ),
       ),
@@ -81,12 +86,16 @@ class _RankingTab extends StatelessWidget {
       itemCount: standings.length,
       itemBuilder: (context, index) {
         final row = standings[index];
-        return ListTile(
-          tileColor: club.name == row.teamName ? Colors.white12 : null,
-          title: Text(row.teamName),
-          leading: Text('${row.position}'),
-          trailing: Text('${row.points} pts'),
-          onTap: () {},
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: GlassCard(
+            child: ListTile(
+              tileColor: Colors.transparent,
+              title: Text(row.teamName),
+              leading: Text('${row.position}'),
+              trailing: Text('${row.points} pts'),
+            ),
+          ),
         );
       },
     );
@@ -105,10 +114,13 @@ class _ScheduleTab extends StatelessWidget {
       itemCount: upcoming.length,
       itemBuilder: (context, index) {
         final match = upcoming[index];
-        return GlassCard(
-          child: ListTile(
-            title: Text('${match.home.name} vs ${match.away.name}'),
-            subtitle: Text(match.dateTime.toIso8601String()),
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: GlassCard(
+            child: ListTile(
+              title: Text('${match.home.name} vs ${match.away.name}'),
+              subtitle: Text('${match.dateTime.day}/${match.dateTime.month} · ${match.dateTime.hour}:${match.dateTime.minute.toString().padLeft(2, '0')}'),
+            ),
           ),
         );
       },
