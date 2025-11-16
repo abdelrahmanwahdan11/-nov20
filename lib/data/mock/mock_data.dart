@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import '../models/broadcast_link.dart';
+import '../models/fan_pulse.dart';
 import '../models/injury_report.dart';
 import '../models/league.dart';
 import '../models/match.dart';
@@ -298,6 +300,57 @@ final trainingSessions = [
   ),
 ];
 
+final fanPulsePolls = [
+  const FanPulse(
+    id: 'pulse-midfield',
+    matchId: 'match-0',
+    questionKey: 'pulse_question_midfield',
+    tagKey: 'pulse_tag_live',
+    sponsoredBy: 'Nova Pulse',
+    options: [
+      const FanPulseOption(id: 'home-dominate', labelKey: 'pulse_option_midfield_home', percent: 62),
+      const FanPulseOption(id: 'away-break', labelKey: 'pulse_option_midfield_away', percent: 38),
+    ],
+  ),
+  const FanPulse(
+    id: 'pulse-firstgoal',
+    matchId: 'match-1',
+    questionKey: 'pulse_question_finalthird',
+    tagKey: 'pulse_tag_matchday',
+    options: [
+      const FanPulseOption(id: 'home-first', labelKey: 'pulse_option_firstgoal_home', percent: 54),
+      const FanPulseOption(id: 'away-first', labelKey: 'pulse_option_firstgoal_away', percent: 46),
+    ],
+  ),
+];
+
+final broadcastLinks = [
+  const BroadcastLink(
+    id: 'broadcast-1',
+    matchId: 'match-0',
+    provider: 'Nova+',
+    qualityLabel: '4K HDR',
+    language: 'EN',
+    logoUrl: 'https://images.unsplash.com/photo-1489515217757-5fd1be406fef',
+  ),
+  const BroadcastLink(
+    id: 'broadcast-2',
+    matchId: 'match-0',
+    provider: 'Arena MENA',
+    qualityLabel: 'Full HD',
+    language: 'AR',
+    logoUrl: 'https://images.unsplash.com/photo-1521412644187-c49fa049e84d',
+  ),
+  const BroadcastLink(
+    id: 'broadcast-3',
+    matchId: 'match-1',
+    provider: 'Stadium Live',
+    qualityLabel: 'Ultra HD',
+    language: 'EN',
+    logoUrl: 'https://images.unsplash.com/photo-1471295253337-3ceaaedca402',
+  ),
+];
+
 final standingsByLeague = {
   for (final league in leagues)
     league.name: List.generate(10, (index) {
@@ -356,4 +409,12 @@ List<Standing> fetchStandingsByLeague(String league) {
 
 List<NewsArticle> fetchRelatedNews(String excludeId, {int take = 3}) {
   return news.where((article) => article.id != excludeId).take(take).toList();
+}
+
+List<FanPulse> fetchFanPulseForMatch(String matchId) {
+  return fanPulsePolls.where((poll) => poll.matchId == matchId).toList();
+}
+
+List<BroadcastLink> fetchBroadcastLinks(String matchId) {
+  return broadcastLinks.where((link) => link.matchId == matchId).toList();
 }

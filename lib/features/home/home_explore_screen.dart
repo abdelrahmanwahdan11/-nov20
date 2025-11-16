@@ -7,9 +7,11 @@ import 'package:iconly/iconly.dart';
 import '../../core/controllers/live_ticker_controller.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/routes/app_router.dart';
+import '../../core/widgets/fan_pulse_card.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/gradient_background.dart';
 import '../../data/mock/mock_data.dart';
+import '../../data/models/fan_pulse.dart';
 import '../../data/models/injury_report.dart';
 import '../../data/models/live_ticker.dart';
 import '../../data/models/match.dart';
@@ -34,14 +36,19 @@ class HomeExploreScreen extends StatefulWidget {
 class _HomeExploreScreenState extends State<HomeExploreScreen> {
   late final LiveTickerController _tickerController;
   late final PageController _insightController;
+  late final PageController _pulseController;
   Timer? _insightTimer;
+  Timer? _pulseTimer;
   int _insightIndex = 0;
+  int _pulseIndex = 0;
+  final Map<String, String> _fanPulseVotes = {};
 
   @override
   void initState() {
     super.initState();
     _tickerController = LiveTickerController(matches.first);
     _insightController = PageController(viewportFraction: 0.88);
+    _pulseController = PageController(viewportFraction: 0.9);
     if (tacticalInsights.isNotEmpty) {
       _insightTimer = Timer.periodic(const Duration(seconds: 5), (_) {
         if (!mounted) return;
@@ -54,14 +61,32 @@ class _HomeExploreScreenState extends State<HomeExploreScreen> {
         setState(() => _insightIndex = next);
       });
     }
+    if (fanPulsePolls.length > 1) {
+      _pulseTimer = Timer.periodic(const Duration(seconds: 7), (_) {
+        if (!mounted) return;
+        final next = (_pulseIndex + 1) % fanPulsePolls.length;
+        _pulseController.animateToPage(
+          next,
+          duration: const Duration(milliseconds: 500),
+          curve: Curves.easeOutCubic,
+        );
+        setState(() => _pulseIndex = next);
+      });
+    }
   }
 
   @override
   void dispose() {
     _tickerController.dispose();
     _insightController.dispose();
+    _pulseController.dispose();
     _insightTimer?.cancel();
+    _pulseTimer?.cancel();
     super.dispose();
+  }
+
+  void _onPulseVote(String pollId, String optionId) {
+    setState(() => _fanPulseVotes[pollId] = optionId);
   }
 
   void _openInsightSheet(TacticalInsight insight) {
@@ -116,6 +141,7 @@ class _HomeExploreScreenState extends State<HomeExploreScreen> {
     final insights = tacticalInsights;
     final injuries = injuryReports;
     final sessions = trainingSessions;
+    final List<FanPulse> polls = fanPulsePolls;
     return GradientBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -263,6 +289,48 @@ class _HomeExploreScreenState extends State<HomeExploreScreen> {
                     ),
                   ],
                 ),
+                if (polls.isNotEmpty) ...[
+                  const SizedBox(height: 24),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.t('fan_pulse'),
+                              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(l10n.t('fan_pulse_subtitle'), style: Theme.of(context).textTheme.bodySmall),
+                          ],
+                        ),
+                      ),
+                      Text('${_pulseIndex + 1}/${polls.length}'),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    height: 250,
+                    child: PageView.builder(
+                      controller: _pulseController,
+                      onPageChanged: (value) => setState(() => _pulseIndex = value),
+                      itemCount: polls.length,
+                      itemBuilder: (context, index) {
+                        final poll = polls[index];
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 16),
+                          child: FanPulseCard(
+                            poll: poll,
+                            translate: l10n.t,
+                            selectedOptionId: _fanPulseVotes[poll.id],
+                            onVote: (optionId) => _onPulseVote(poll.id, optionId),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
                 if (injuries.isNotEmpty) ...[
                   const SizedBox(height: 24),
                   _InjuryWatchSection(l10n: l10n, reports: injuries.take(4).toList()),

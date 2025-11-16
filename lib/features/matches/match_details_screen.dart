@@ -3,8 +3,12 @@ import 'package:flutter/material.dart';
 import '../../core/controllers/live_ticker_controller.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/widgets/dual_stat_bar.dart';
+import '../../core/widgets/fan_pulse_card.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/gradient_background.dart';
+import '../../data/mock/mock_data.dart';
+import '../../data/models/broadcast_link.dart';
+import '../../data/models/fan_pulse.dart';
 import '../../data/models/live_ticker.dart';
 import '../../data/models/match.dart';
 
@@ -132,15 +136,25 @@ class _MatchHeader extends StatelessWidget {
   }
 }
 
-class _OverviewTab extends StatelessWidget {
+class _OverviewTab extends StatefulWidget {
   const _OverviewTab({required this.match, required this.ticker});
 
   final Match match;
   final ValueListenable<LiveTickerSnapshot> ticker;
 
   @override
+  State<_OverviewTab> createState() => _OverviewTabState();
+}
+
+class _OverviewTabState extends State<_OverviewTab> {
+  final Map<String, String> _votes = {};
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final match = widget.match;
+    final polls = fetchFanPulseForMatch(match.id);
+    final streams = fetchBroadcastLinks(match.id);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -189,7 +203,7 @@ class _OverviewTab extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         ValueListenableBuilder<LiveTickerSnapshot>(
-          valueListenable: ticker,
+          valueListenable: widget.ticker,
           builder: (context, snapshot, _) {
             return GlassCard(
               child: Column(
@@ -212,6 +226,53 @@ class _OverviewTab extends StatelessWidget {
             );
           },
         ),
+        if (polls.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          ...polls.map(
+            (poll) => Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: FanPulseCard(
+                poll: poll,
+                translate: l10n.t,
+                selectedOptionId: _votes[poll.id],
+                onVote: (optionId) => setState(() => _votes[poll.id] = optionId),
+              ),
+            ),
+          ),
+        ],
+        if (streams.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          GlassCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.t('broadcast_partners'), style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 12),
+                ...streams.map(
+                  (link) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      children: [
+                        CircleAvatar(backgroundImage: NetworkImage(link.logoUrl)),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(link.provider, style: const TextStyle(fontWeight: FontWeight.bold)),
+                              Text('${link.qualityLabel} • ${l10n.t('broadcast_language')}: ${link.language.toUpperCase()}'),
+                            ],
+                          ),
+                        ),
+                        const Icon(Icons.open_in_new, size: 18),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }
