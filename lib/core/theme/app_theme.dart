@@ -4,25 +4,28 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
-  static const Color darkTop = Color(0xFF1B1740);
-  static const Color darkBottom = Color(0xFF050816);
-  static const Color darkSurface = Color(0xFF0F1431);
-  static const Color cardBg = Color(0xFF161B2E);
+  static const Color darkTop = Color(0xFF211D4F);
+  static const Color darkBottom = Color(0xFF050A19);
+  static const Color darkSurface = Color(0xFF12163A);
+  static const Color cardBg = Color(0xFF171C3A);
   static const Color primaryDefault = Color(0xFF4F7CFF);
   static const Color primaryAlt = Color(0xFF24C7D9);
   static const Color accentLive = Color(0xFFFF4B55);
   static const Color accentSuccess = Color(0xFF29CC6A);
   static const Color textPrimary = Colors.white;
-  static const Color textSecondary = Color(0xFFC8D0E4);
-  static const Color textMuted = Color(0xFF7A8199);
+  static const Color textSecondary = Color(0xFFD4D8F3);
+  static const Color textMuted = Color(0xFF8E93B8);
   static const double cardRadius = 24;
 
   static ThemeData buildDarkTheme(Color primary, {bool reduceAnimations = false}) {
     final base = GoogleFonts.urbanistTextTheme();
+    final blendedSurface = Color.alphaBlend(Colors.white.withOpacity(0.04), darkSurface);
     final textTheme = base.apply(bodyColor: textPrimary, displayColor: textPrimary).copyWith(
           titleLarge: base.titleLarge?.copyWith(fontWeight: FontWeight.w700, color: textPrimary),
           titleMedium: base.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: textPrimary),
+          bodyMedium: base.bodyMedium?.copyWith(color: textSecondary),
           bodySmall: base.bodySmall?.copyWith(color: textMuted),
+          labelLarge: base.labelLarge?.copyWith(color: textSecondary),
         );
     final colorScheme = ColorScheme(
       brightness: Brightness.dark,
@@ -34,13 +37,13 @@ class AppTheme {
       onError: Colors.white,
       background: darkBottom,
       onBackground: textPrimary,
-      surface: darkSurface,
+      surface: blendedSurface,
       onSurface: textPrimary,
       tertiary: accentSuccess,
       onTertiary: Colors.black,
       surfaceTint: primary,
-      outline: Colors.white.withOpacity(0.18),
-      outlineVariant: Colors.white.withOpacity(0.06),
+      outline: Colors.white.withOpacity(0.2),
+      outlineVariant: Colors.white.withOpacity(0.08),
       shadow: Colors.black,
       scrim: Colors.black,
     );
@@ -48,10 +51,11 @@ class AppTheme {
       brightness: Brightness.dark,
       useMaterial3: true,
       scaffoldBackgroundColor: Colors.transparent,
+      canvasColor: Colors.transparent,
       colorScheme: colorScheme,
       textTheme: textTheme,
       visualDensity: VisualDensity.adaptivePlatformDensity,
-      iconTheme: const IconThemeData(color: textSecondary),
+      iconTheme: const IconThemeData(color: textSecondary, size: 22),
       appBarTheme: AppBarTheme(
         elevation: 0,
         color: Colors.transparent,
@@ -60,14 +64,14 @@ class AppTheme {
         systemOverlayStyle: SystemUiOverlayStyle.light,
       ),
       cardTheme: CardTheme(
-        color: colorScheme.surface.withOpacity(0.8),
+        color: colorScheme.surface.withOpacity(0.9),
         margin: EdgeInsets.zero,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(cardRadius)),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white.withOpacity(0.06),
+        fillColor: Colors.white.withOpacity(0.08),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide(color: Colors.white.withOpacity(0.12)),
@@ -84,23 +88,23 @@ class AppTheme {
         hintStyle: const TextStyle(color: textMuted),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: Colors.white.withOpacity(0.06),
-        selectedColor: primary.withOpacity(0.25),
-        disabledColor: Colors.white.withOpacity(0.04),
+        backgroundColor: Colors.white.withOpacity(0.05),
+        selectedColor: primary.withOpacity(0.35),
+        disabledColor: Colors.white.withOpacity(0.03),
         labelStyle: const TextStyle(color: textSecondary),
         secondaryLabelStyle: const TextStyle(color: textPrimary),
-        secondarySelectedColor: primary.withOpacity(0.35),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       ),
-      listTileTheme: const ListTileThemeData(
-        textColor: textPrimary,
+      listTileTheme: ListTileThemeData(
+        textColor: textTheme.bodyLarge?.color,
         iconColor: textSecondary,
+        dense: true,
       ),
       navigationRailTheme: NavigationRailThemeData(
-        backgroundColor: Colors.white.withOpacity(0.04),
+        backgroundColor: Colors.white.withOpacity(0.05),
         indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        indicatorColor: primary.withOpacity(0.25),
+        indicatorColor: primary.withOpacity(0.35),
         selectedIconTheme: IconThemeData(color: Colors.white, size: 28, shadows: [
           Shadow(color: primary.withOpacity(0.7), blurRadius: 16),
         ]),
@@ -108,7 +112,7 @@ class AppTheme {
         selectedLabelTextStyle: textTheme.labelLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
         unselectedLabelTextStyle: textTheme.labelMedium?.copyWith(color: textMuted),
       ),
-      dividerTheme: DividerThemeData(color: Colors.white.withOpacity(0.12), thickness: 1),
+      dividerTheme: DividerThemeData(color: Colors.white.withOpacity(0.12), thickness: 1, space: 24),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: primary,
@@ -133,7 +137,7 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: colorScheme.surface.withOpacity(0.95),
+        backgroundColor: Color.alphaBlend(Colors.black.withOpacity(0.2), colorScheme.surface),
         contentTextStyle: textTheme.bodyMedium,
         behavior: SnackBarBehavior.floating,
       ),

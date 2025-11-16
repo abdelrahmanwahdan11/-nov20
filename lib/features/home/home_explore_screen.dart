@@ -16,6 +16,7 @@ import '../../data/models/injury_report.dart';
 import '../../data/models/live_ticker.dart';
 import '../../data/models/match.dart';
 import '../../data/models/momentum_report.dart';
+import '../../data/models/season_story.dart';
 import '../../data/models/player.dart';
 import '../../data/models/standing.dart';
 import '../../data/models/tactical_insight.dart';
@@ -144,6 +145,7 @@ class _HomeExploreScreenState extends State<HomeExploreScreen> {
     final sessions = trainingSessions;
     final List<FanPulse> polls = fanPulsePolls;
     final formReports = momentumReports;
+    final journeys = seasonStories;
     return GradientBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -345,6 +347,14 @@ class _HomeExploreScreenState extends State<HomeExploreScreen> {
                   const SizedBox(height: 24),
                   _MomentumSection(l10n: l10n, reports: formReports),
                 ],
+                if (journeys.isNotEmpty) ...[
+                  const SizedBox(height: 24),
+                  _SeasonJourneySection(
+                    l10n: l10n,
+                    stories: journeys.take(3).toList(),
+                    onStoryTap: _openJourneySheet,
+                  ),
+                ],
                 const SizedBox(height: 24),
                 _StandingsPreview(title: l10n.t('standings_snapshot')),
                 const SizedBox(height: 24),
@@ -454,6 +464,9 @@ class _InjuryWatchSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (stories.isEmpty) {
+      return const SizedBox.shrink();
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -512,6 +525,82 @@ class _InjuryWatchSection extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  void _openJourneySheet(SeasonStory story) {
+    final l10n = AppLocalizations.of(context);
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.all(24),
+          child: GlassCard(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.t('season_journey_view_full'), style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 12),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: AspectRatio(
+                      aspectRatio: 16 / 9,
+                      child: Image.network(story.heroImage, fit: BoxFit.cover),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(l10n.t(story.titleKey), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  Text(l10n.t(story.subtitleKey)),
+                  const SizedBox(height: 16),
+                  Text('${l10n.t('season_journey_progress')} ${(story.progress * 100).round()}%'),
+                  const SizedBox(height: 8),
+                  LinearProgressIndicator(value: story.progress.clamp(0, 1)),
+                  const SizedBox(height: 16),
+                  Text(l10n.t('season_journey_focus'), style: Theme.of(context).textTheme.titleSmall),
+                  const SizedBox(height: 4),
+                  Text(l10n.t(story.focusKey)),
+                  const SizedBox(height: 16),
+                  Text(l10n.t('journey_milestones'), style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 12),
+                  ...story.milestones.map(
+                    (moment) => Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            margin: const EdgeInsets.only(top: 6),
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).colorScheme.primary,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(l10n.t(moment.labelKey), style: const TextStyle(fontWeight: FontWeight.w600)),
+                                const SizedBox(height: 4),
+                                Text(l10n.t(moment.descriptionKey)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -1049,6 +1138,147 @@ class _MomentumCard extends StatelessWidget {
               Text(l10n.t(report.metricLabelKey).toUpperCase(), style: Theme.of(context).textTheme.labelSmall),
               Text(report.metricValue, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontFeatures: [const FontFeature.tabularFigures()])),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SeasonJourneySection extends StatelessWidget {
+  const _SeasonJourneySection({
+    required this.l10n,
+    required this.stories,
+    required this.onStoryTap,
+  });
+
+  final AppLocalizations l10n;
+  final List<SeasonStory> stories;
+  final ValueChanged<SeasonStory> onStoryTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.t('season_journey'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 4),
+                  Text(l10n.t('season_journey_subtitle'), style: Theme.of(context).textTheme.bodySmall),
+                ],
+              ),
+            ),
+            TextButton(
+              onPressed: () => onStoryTap(stories.first),
+              child: Text(l10n.t('season_journey_view_full')),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 280,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemBuilder: (context, index) {
+              final story = stories[index];
+              return SizedBox(
+                width: 280,
+                child: _SeasonJourneyCard(
+                  story: story,
+                  l10n: l10n,
+                  onTap: () => onStoryTap(story),
+                ),
+              );
+            },
+            separatorBuilder: (_, __) => const SizedBox(width: 16),
+            itemCount: stories.length,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SeasonJourneyCard extends StatelessWidget {
+  const _SeasonJourneyCard({required this.story, required this.l10n, required this.onTap});
+
+  final SeasonStory story;
+  final AppLocalizations l10n;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = (story.progress * 100).round();
+    final theme = Theme.of(context);
+    final milestones = story.milestones.take(2).toList();
+    return GlassCard(
+      onTap: onTap,
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            child: AspectRatio(
+              aspectRatio: 4 / 3,
+              child: Image.network(story.heroImage, fit: BoxFit.cover),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.t(story.titleKey), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                Text(l10n.t(story.subtitleKey), style: theme.textTheme.bodySmall),
+                const SizedBox(height: 12),
+                Text('${l10n.t('season_journey_progress')} · $progress%'),
+                const SizedBox(height: 6),
+                LinearProgressIndicator(value: story.progress.clamp(0, 1)),
+                const SizedBox(height: 12),
+                Text(l10n.t('journey_focus_label').toUpperCase(), style: theme.textTheme.labelSmall),
+                const SizedBox(height: 4),
+                Text(l10n.t(story.focusKey)),
+                const SizedBox(height: 12),
+                ...milestones.map(
+                  (moment) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 6,
+                          height: 6,
+                          margin: const EdgeInsets.only(top: 6),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primary,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(l10n.t(moment.labelKey), style: const TextStyle(fontWeight: FontWeight.w600)),
+                              const SizedBox(height: 2),
+                              Text(l10n.t(moment.descriptionKey), style: theme.textTheme.bodySmall),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

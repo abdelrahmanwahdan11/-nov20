@@ -7,12 +7,17 @@ class GradientBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = isDark
+        ? const [Color(0xFF221F52), Color(0xFF050A1D)]
+        : const [Color(0xFFF7F8FF), Color(0xFFE3E9FF)];
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 400),
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF1B1740), Color(0xFF050816)],
+          colors: colors,
         ),
       ),
       child: child,

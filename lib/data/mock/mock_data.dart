@@ -8,6 +8,7 @@ import '../models/match.dart';
 import '../models/momentum_report.dart';
 import '../models/news_article.dart';
 import '../models/player.dart';
+import '../models/season_story.dart';
 import '../models/standing.dart';
 import '../models/tactical_insight.dart';
 import '../models/team.dart';
@@ -364,6 +365,51 @@ final momentumReports = [
     metricLabelKey: 'momentum_metric_finalthird',
     metricValue: 'xG 2.45',
     focusKey: 'momentum_focus_finishing',
+  ),
+];
+
+final seasonStories = [
+  SeasonStory(
+    id: 'journey-city',
+    teamId: teams[0].id,
+    titleKey: 'story_city_title',
+    subtitleKey: 'story_city_subtitle',
+    focusKey: 'story_city_focus',
+    heroImage: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211',
+    progress: 0.78,
+    milestones: const [
+      JourneyMoment(labelKey: 'story_city_m1', descriptionKey: 'story_city_m1_desc'),
+      JourneyMoment(labelKey: 'story_city_m2', descriptionKey: 'story_city_m2_desc'),
+      JourneyMoment(labelKey: 'story_city_m3', descriptionKey: 'story_city_m3_desc'),
+    ],
+  ),
+  SeasonStory(
+    id: 'journey-madrid',
+    teamId: teams[1].id,
+    titleKey: 'story_madrid_title',
+    subtitleKey: 'story_madrid_subtitle',
+    focusKey: 'story_madrid_focus',
+    heroImage: 'https://images.unsplash.com/photo-1508609349937-5ec4ae374ebf',
+    progress: 0.64,
+    milestones: const [
+      JourneyMoment(labelKey: 'story_madrid_m1', descriptionKey: 'story_madrid_m1_desc'),
+      JourneyMoment(labelKey: 'story_madrid_m2', descriptionKey: 'story_madrid_m2_desc'),
+      JourneyMoment(labelKey: 'story_madrid_m3', descriptionKey: 'story_madrid_m3_desc'),
+    ],
+  ),
+  SeasonStory(
+    id: 'journey-psg',
+    teamId: teams[2].id,
+    titleKey: 'story_psg_title',
+    subtitleKey: 'story_psg_subtitle',
+    focusKey: 'story_psg_focus',
+    heroImage: 'https://images.unsplash.com/photo-1518091043644-c1d4457512c6',
+    progress: 0.71,
+    milestones: const [
+      JourneyMoment(labelKey: 'story_psg_m1', descriptionKey: 'story_psg_m1_desc'),
+      JourneyMoment(labelKey: 'story_psg_m2', descriptionKey: 'story_psg_m2_desc'),
+      JourneyMoment(labelKey: 'story_psg_m3', descriptionKey: 'story_psg_m3_desc'),
+    ],
   ),
 ];
 

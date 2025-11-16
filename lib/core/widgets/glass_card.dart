@@ -25,11 +25,12 @@ class GlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final effectiveColor = backgroundColor ??
-        (theme.brightness == Brightness.dark
-            ? theme.colorScheme.surface.withOpacity(0.78)
-            : Colors.white.withOpacity(0.9));
-    final border = borderColor ?? theme.colorScheme.onSurface.withOpacity(theme.brightness == Brightness.dark ? 0.12 : 0.08);
+        (isDark
+            ? Color.alphaBlend(Colors.white.withOpacity(0.06), theme.colorScheme.surface)
+            : Colors.white.withOpacity(0.92));
+    final border = borderColor ?? theme.colorScheme.onSurface.withOpacity(isDark ? 0.18 : 0.08);
     final card = ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: BackdropFilter(
