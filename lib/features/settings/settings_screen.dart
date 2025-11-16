@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/controllers/app_state.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/widgets/gradient_background.dart';
+import '../../core/widgets/theme_preview.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -16,6 +17,8 @@ class SettingsScreen extends StatelessWidget {
         body: ListView(
           padding: const EdgeInsets.all(24),
           children: [
+            ThemePreview(l10n: l10n),
+            const SizedBox(height: 24),
             Text(l10n.t('language'), style: Theme.of(context).textTheme.titleLarge),
             RadioListTile<Locale>(
               value: const Locale('en'),
@@ -82,6 +85,12 @@ class SettingsScreen extends StatelessWidget {
               title: Text(l10n.t('reduce_motion')),
               value: AppState.theme.reduceAnimations,
               onChanged: (value) => AppState.theme.updateReduceAnimations(value),
+            ),
+            const SizedBox(height: 12),
+            Text(l10n.t('color_balance'), style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              l10n.t('color_balance_desc'),
+              style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 24),
             ListTile(

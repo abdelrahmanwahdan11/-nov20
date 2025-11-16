@@ -5,6 +5,7 @@ import '../models/fan_pulse.dart';
 import '../models/injury_report.dart';
 import '../models/league.dart';
 import '../models/match.dart';
+import '../models/momentum_report.dart';
 import '../models/news_article.dart';
 import '../models/player.dart';
 import '../models/standing.dart';
@@ -321,6 +322,48 @@ final fanPulsePolls = [
       const FanPulseOption(id: 'home-first', labelKey: 'pulse_option_firstgoal_home', percent: 54),
       const FanPulseOption(id: 'away-first', labelKey: 'pulse_option_firstgoal_away', percent: 46),
     ],
+  ),
+];
+
+final momentumReports = [
+  MomentumReport(
+    id: 'momentum-city',
+    teamName: teams[0].name,
+    badgeUrl: teams[0].logoUrl,
+    form: 'W W W D W',
+    trendPercent: 14.2,
+    positive: true,
+    titleKey: 'momentum_city_title',
+    subtitleKey: 'momentum_city_sub',
+    metricLabelKey: 'momentum_metric_press',
+    metricValue: 'PPDA 7.8',
+    focusKey: 'momentum_focus_halfspaces',
+  ),
+  MomentumReport(
+    id: 'momentum-madrid',
+    teamName: teams[1].name,
+    badgeUrl: teams[1].logoUrl,
+    form: 'W D L W L',
+    trendPercent: -6.1,
+    positive: false,
+    titleKey: 'momentum_madrid_title',
+    subtitleKey: 'momentum_madrid_sub',
+    metricLabelKey: 'momentum_metric_transition',
+    metricValue: 'xT 0.87',
+    focusKey: 'momentum_focus_transitions',
+  ),
+  MomentumReport(
+    id: 'momentum-psg',
+    teamName: teams[2].name,
+    badgeUrl: teams[2].logoUrl,
+    form: 'D W W W W',
+    trendPercent: 8.4,
+    positive: true,
+    titleKey: 'momentum_psg_title',
+    subtitleKey: 'momentum_psg_sub',
+    metricLabelKey: 'momentum_metric_finalthird',
+    metricValue: 'xG 2.45',
+    focusKey: 'momentum_focus_finishing',
   ),
 ];
 

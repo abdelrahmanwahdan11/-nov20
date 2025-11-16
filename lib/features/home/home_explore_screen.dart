@@ -15,6 +15,7 @@ import '../../data/models/fan_pulse.dart';
 import '../../data/models/injury_report.dart';
 import '../../data/models/live_ticker.dart';
 import '../../data/models/match.dart';
+import '../../data/models/momentum_report.dart';
 import '../../data/models/player.dart';
 import '../../data/models/standing.dart';
 import '../../data/models/tactical_insight.dart';
@@ -142,6 +143,7 @@ class _HomeExploreScreenState extends State<HomeExploreScreen> {
     final injuries = injuryReports;
     final sessions = trainingSessions;
     final List<FanPulse> polls = fanPulsePolls;
+    final formReports = momentumReports;
     return GradientBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -338,6 +340,10 @@ class _HomeExploreScreenState extends State<HomeExploreScreen> {
                 if (sessions.isNotEmpty) ...[
                   const SizedBox(height: 24),
                   _TrainingTimelineSection(l10n: l10n, sessions: sessions.take(3).toList()),
+                ],
+                if (formReports.isNotEmpty) ...[
+                  const SizedBox(height: 24),
+                  _MomentumSection(l10n: l10n, reports: formReports),
                 ],
                 const SizedBox(height: 24),
                 _StandingsPreview(title: l10n.t('standings_snapshot')),
@@ -910,6 +916,142 @@ class _StatValue extends StatelessWidget {
         const SizedBox(height: 4),
         Container(height: 4, width: 48, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(12))),
       ],
+    );
+  }
+}
+
+class _MomentumSection extends StatelessWidget {
+  const _MomentumSection({required this.l10n, required this.reports});
+
+  final AppLocalizations l10n;
+  final List<MomentumReport> reports;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.t('momentum_title'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 4),
+                  Text(l10n.t('momentum_subtitle'), style: Theme.of(context).textTheme.bodySmall),
+                ],
+              ),
+            ),
+            IconButton(
+              onPressed: () => Navigator.of(context).pushNamed(StandingsScreen.routeName),
+              icon: const Icon(Icons.chevron_right),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final crossAxisCount = constraints.maxWidth > 960
+                ? 3
+                : constraints.maxWidth > 640
+                    ? 2
+                    : 1;
+            final itemWidth = (constraints.maxWidth - (crossAxisCount - 1) * 16) / crossAxisCount;
+            return Wrap(
+              spacing: 16,
+              runSpacing: 16,
+              children: reports
+                  .map(
+                    (report) => SizedBox(
+                      width: itemWidth,
+                      child: _MomentumCard(report: report, l10n: l10n),
+                    ),
+                  )
+                  .toList(),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _MomentumCard extends StatelessWidget {
+  const _MomentumCard({required this.report, required this.l10n});
+
+  final MomentumReport report;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final positive = report.positive;
+    final indicatorColor = positive ? Theme.of(context).colorScheme.tertiary : Theme.of(context).colorScheme.error;
+    return GlassCard(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(backgroundImage: NetworkImage(report.badgeUrl)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(report.teamName, style: const TextStyle(fontWeight: FontWeight.bold)),
+                    Text(report.form, style: Theme.of(context).textTheme.bodySmall),
+                  ],
+                ),
+              ),
+              Chip(
+                backgroundColor: indicatorColor.withOpacity(0.2),
+                label: Text(
+                  '${report.trendPercent > 0 ? '+' : ''}${report.trendPercent.toStringAsFixed(1)}%',
+                  style: TextStyle(color: indicatorColor),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(l10n.t(report.titleKey), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 4),
+          Text(l10n.t(report.subtitleKey)),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Icon(positive ? Icons.trending_up : Icons.trending_down, color: indicatorColor),
+              const SizedBox(width: 8),
+              Expanded(child: Text(l10n.t(report.focusKey), style: Theme.of(context).textTheme.bodySmall)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            height: 6,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              gradient: LinearGradient(
+                colors: [indicatorColor.withOpacity(0.2), indicatorColor],
+              ),
+            ),
+            child: FractionallySizedBox(
+              alignment: Alignment.centerLeft,
+              widthFactor: (report.trendPercent.abs().clamp(0, 20) / 20).toDouble(),
+              child: const SizedBox(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(l10n.t(report.metricLabelKey).toUpperCase(), style: Theme.of(context).textTheme.labelSmall),
+              Text(report.metricValue, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontFeatures: [const FontFeature.tabularFigures()])),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
