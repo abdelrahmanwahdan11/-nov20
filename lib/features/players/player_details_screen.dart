@@ -9,6 +9,7 @@ import '../../data/mock/mock_data.dart';
 import '../../data/models/injury_report.dart';
 import '../../data/models/season_award.dart';
 import '../../data/models/player.dart';
+import '../../data/models/scouting_report.dart';
 import '../../data/models/training_session.dart';
 import '../comparison/comparison_screen.dart';
 
@@ -71,6 +72,7 @@ class _Overview extends StatelessWidget {
     final honors = fetchAwardsForWinner(player.id)
         .where((award) => award.winnerType == SeasonAwardType.player)
         .toList();
+    final scouting = fetchScoutingForPlayer(player.id);
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
@@ -201,6 +203,21 @@ class _Overview extends StatelessWidget {
             ),
           ),
         if (focusSessions.isNotEmpty) const SizedBox(height: 16),
+        if (scouting.isNotEmpty)
+          GlassCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.t('scouting_lab'), style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 12),
+                for (int i = 0; i < scouting.length; i++) ...[
+                  _ScoutingReportTile(report: scouting[i]),
+                  if (i != scouting.length - 1) const Divider(height: 20),
+                ],
+              ],
+            ),
+          ),
+        if (scouting.isNotEmpty) const SizedBox(height: 16),
         GlassCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,6 +280,66 @@ class _TrainingFocusRow extends StatelessWidget {
     final hour = dateTime.hour.toString().padLeft(2, '0');
     final minute = dateTime.minute.toString().padLeft(2, '0');
     return '$day/$month • $hour:$minute';
+  }
+}
+
+class _ScoutingReportTile extends StatelessWidget {
+  const _ScoutingReportTile({required this.report});
+
+  final ScoutingReport report;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                color: Colors.white.withOpacity(0.08),
+              ),
+              child: Text(l10n.t(report.tagKey)),
+            ),
+            const Spacer(),
+            Text('${l10n.t('scouting_insight_score')}: ${report.impactScore.toStringAsFixed(0)}'),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(l10n.t(report.summaryKey)),
+        const SizedBox(height: 12),
+        Text(l10n.t('scouting_strengths').toUpperCase(),
+            style: const TextStyle(fontSize: 12, color: Colors.white70)),
+        const SizedBox(height: 4),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          children: report.strengthKeys
+              .map((key) => Chip(
+                    label: Text(l10n.t(key)),
+                    backgroundColor: Colors.green.withOpacity(0.2),
+                  ))
+              .toList(),
+        ),
+        const SizedBox(height: 8),
+        Text(l10n.t('scouting_growth').toUpperCase(),
+            style: const TextStyle(fontSize: 12, color: Colors.white70)),
+        const SizedBox(height: 4),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          children: report.growthKeys
+              .map((key) => Chip(
+                    label: Text(l10n.t(key)),
+                    backgroundColor: Colors.amber.withOpacity(0.2),
+                  ))
+              .toList(),
+        ),
+      ],
+    );
   }
 }
 

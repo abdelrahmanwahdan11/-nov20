@@ -10,6 +10,8 @@ import '../models/match.dart';
 import '../models/momentum_report.dart';
 import '../models/news_article.dart';
 import '../models/player.dart';
+import '../models/power_ranking.dart';
+import '../models/scouting_report.dart';
 import '../models/season_award.dart';
 import '../models/season_story.dart';
 import '../models/standing.dart';
@@ -111,6 +113,51 @@ final teams = [
   ),
 ];
 
+final powerRankings = [
+  PowerRanking(
+    id: 'power_mci',
+    teamId: 'mci',
+    teamName: 'Man City',
+    badgeUrl: 'https://images.unsplash.com/photo-1521412644187-c49fa049e84d',
+    position: 1,
+    formIndex: 92.5,
+    momentum: 0.86,
+    rising: true,
+    summaryKey: 'power_summary_mci',
+    trendLabelKey: 'power_trend_surge',
+    highlightValue: '5W',
+    accentColor: const Color(0xFF4F7CFF),
+  ),
+  PowerRanking(
+    id: 'power_rm',
+    teamId: 'rm',
+    teamName: 'Real Madrid',
+    badgeUrl: 'https://images.unsplash.com/photo-1489515217757-5fd1be406fef',
+    position: 2,
+    formIndex: 90.1,
+    momentum: 0.74,
+    rising: true,
+    summaryKey: 'power_summary_rm',
+    trendLabelKey: 'power_trend_stable',
+    highlightValue: '8 unbeaten',
+    accentColor: const Color(0xFF24C7D9),
+  ),
+  PowerRanking(
+    id: 'power_psg',
+    teamId: 'psg',
+    teamName: 'PSG',
+    badgeUrl: 'https://images.unsplash.com/photo-1517927033932-b3d18e61fb3a',
+    position: 3,
+    formIndex: 86.4,
+    momentum: 0.62,
+    rising: false,
+    summaryKey: 'power_summary_psg',
+    trendLabelKey: 'power_trend_reset',
+    highlightValue: '3W-1D',
+    accentColor: const Color(0xFFFF4B55),
+  ),
+];
+
 final players = [
   const Player(
     id: 'haaland',
@@ -156,6 +203,57 @@ final players = [
     shots: 62,
     chancesCreated: 54,
     cleanSheets: 0,
+  ),
+];
+
+final playerScoutingReports = [
+  const ScoutingReport(
+    id: 'scout_haaland',
+    playerId: 'haaland',
+    summaryKey: 'scouting_summary_haaland',
+    tagKey: 'scouting_tag_finisher',
+    strengthKeys: [
+      'scouting_strength_relentless',
+      'scouting_strength_press',
+      'scouting_strength_carry',
+    ],
+    growthKeys: [
+      'scouting_growth_linkup',
+      'scouting_growth_rightfoot',
+    ],
+    impactScore: 92,
+  ),
+  const ScoutingReport(
+    id: 'scout_mbappe',
+    playerId: 'mbappe',
+    summaryKey: 'scouting_summary_mbappe',
+    tagKey: 'scouting_tag_sprinter',
+    strengthKeys: [
+      'scouting_strength_poacher',
+      'scouting_strength_finalball',
+      'scouting_strength_versatile',
+    ],
+    growthKeys: [
+      'scouting_growth_transition',
+      'scouting_growth_spacing',
+    ],
+    impactScore: 90,
+  ),
+  const ScoutingReport(
+    id: 'scout_bellingham',
+    playerId: 'bellingham',
+    summaryKey: 'scouting_summary_bellingham',
+    tagKey: 'scouting_tag_conductor',
+    strengthKeys: [
+      'scouting_strength_power_mid',
+      'scouting_strength_overload',
+      'scouting_strength_pressresist',
+    ],
+    growthKeys: [
+      'scouting_growth_switch',
+      'scouting_growth_boxruns',
+    ],
+    impactScore: 91,
   ),
 ];
 
@@ -583,4 +681,20 @@ List<SeasonAward> fetchAwards({SeasonAwardType? type, int? take}) {
 
 List<SeasonAward> fetchAwardsForWinner(String winnerId) {
   return seasonAwards.where((award) => award.winnerId == winnerId).toList();
+}
+
+List<PowerRanking> fetchPowerGrid({int take = 5}) {
+  return powerRankings.take(take).toList();
+}
+
+PowerRanking? fetchPowerRankingForTeam(String teamId) {
+  try {
+    return powerRankings.firstWhere((entry) => entry.teamId == teamId);
+  } catch (_) {
+    return null;
+  }
+}
+
+List<ScoutingReport> fetchScoutingForPlayer(String playerId) {
+  return playerScoutingReports.where((report) => report.playerId == playerId).toList();
 }

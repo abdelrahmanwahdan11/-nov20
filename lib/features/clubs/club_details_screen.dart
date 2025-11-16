@@ -4,6 +4,7 @@ import '../../core/localization/app_localizations.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/gradient_background.dart';
 import '../../data/mock/mock_data.dart';
+import '../../data/models/power_ranking.dart';
 import '../../data/models/season_award.dart';
 import '../../data/models/season_story.dart';
 import '../../data/models/team.dart';
@@ -94,9 +95,14 @@ class _RankingTab extends StatelessWidget {
     final honors = fetchAwardsForWinner(club.id)
         .where((award) => award.winnerType == SeasonAwardType.club)
         .toList();
+    final PowerRanking? ranking = fetchPowerRankingForTeam(club.id);
     final children = <Widget>[];
     if (journey != null) {
       children.add(_SeasonStoryPanel(story: journey!, l10n: l10n));
+      children.add(const SizedBox(height: 16));
+    }
+    if (ranking != null) {
+      children.add(_PowerRankingPanel(entry: ranking, l10n: l10n));
       children.add(const SizedBox(height: 16));
     }
     if (honors.isNotEmpty) {
@@ -247,6 +253,80 @@ class _SeasonStoryPanel extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PowerRankingPanel extends StatelessWidget {
+  const _PowerRankingPanel({required this.entry, required this.l10n});
+
+  final PowerRanking entry;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(backgroundImage: NetworkImage(entry.badgeUrl)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${l10n.t('power_grid')} · #${entry.position}',
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                    Text(l10n.t(entry.trendLabelKey)),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  color: entry.accentColor.withOpacity(0.2),
+                ),
+                child: Text('${l10n.t('power_ranking_form')} ${entry.formIndex.toStringAsFixed(1)}'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(l10n.t(entry.summaryKey)),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.t('power_ranking_momentum').toUpperCase(),
+                        style: const TextStyle(fontSize: 12, color: Colors.white60)),
+                    const SizedBox(height: 4),
+                    LinearProgressIndicator(
+                      value: entry.momentum.clamp(0, 1),
+                      color: entry.accentColor,
+                      backgroundColor: Colors.white12,
+                    ),
+                    const SizedBox(height: 4),
+                    Text('${(entry.momentum * 100).round()}%'),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('${l10n.t('power_ranking_highlight')}: ${entry.highlightValue}'),
+                  Text('${l10n.t('power_ranking_trend')}: ${l10n.t(entry.trendLabelKey)}'),
+                ],
+              ),
+            ],
           ),
         ],
       ),
