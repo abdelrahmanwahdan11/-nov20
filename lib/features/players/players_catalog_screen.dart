@@ -6,6 +6,7 @@ import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/gradient_background.dart';
 import '../../core/widgets/overlay_card.dart';
 import '../../data/mock/mock_data.dart';
+import '../../data/models/injury_report.dart';
 import '../../data/models/player.dart';
 import 'player_details_screen.dart';
 
@@ -65,6 +66,7 @@ class _PlayersCatalogScreenState extends State<PlayersCatalogScreen> {
       builder: (context, _) {
         final l10n = AppLocalizations.of(context);
         final compact = AppState.theme.compactMode;
+        final injuryLookup = {for (final report in injuryReports) report.playerId: report};
         final filtered = _position == 'all'
             ? List<Player>.from(_players)
             : _players.where((p) => p.position == _position).toList();
@@ -166,6 +168,7 @@ class _PlayersCatalogScreenState extends State<PlayersCatalogScreen> {
                                   ),
                                   isFavorite: AppState.favorites.players.contains(player.id),
                                   onFavorite: () => setState(() => AppState.favorites.togglePlayer(player.id)),
+                                  injury: injuryLookup[player.id],
                                 );
                               },
                             ),
@@ -187,6 +190,7 @@ class _PlayerTile extends StatelessWidget {
     required this.onLongPress,
     required this.isFavorite,
     required this.onFavorite,
+    this.injury,
   });
 
   final Player player;
@@ -195,6 +199,7 @@ class _PlayerTile extends StatelessWidget {
   final VoidCallback onLongPress;
   final bool isFavorite;
   final VoidCallback onFavorite;
+  final InjuryReport? injury;
 
   @override
   Widget build(BuildContext context) {
@@ -243,6 +248,23 @@ class _PlayerTile extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(statsSummary, style: Theme.of(context).textTheme.bodySmall),
                   ],
+                  if (injury != null) ...[
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        color: _badgeColor(injury!).withOpacity(0.2),
+                      ),
+                      child: Text(
+                        '${l10n.t(injury!.statusKey)} • ${injury!.severity}',
+                        style: TextStyle(color: _badgeColor(injury!), fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ] else if (!compact) ...[
+                    const SizedBox(height: 6),
+                    Text(l10n.t('injury_free'), style: Theme.of(context).textTheme.bodySmall),
+                  ],
                 ],
               ),
             ),
@@ -254,5 +276,16 @@ class _PlayerTile extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Color _badgeColor(InjuryReport report) {
+    switch (report.statusKey) {
+      case 'fitness_out':
+        return Colors.redAccent;
+      case 'fitness_questionable':
+        return Colors.amberAccent;
+      default:
+        return Colors.greenAccent;
+    }
   }
 }

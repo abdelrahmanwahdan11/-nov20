@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/gradient_background.dart';
+import '../../data/mock/mock_data.dart';
+import '../../data/models/injury_report.dart';
 import '../../data/models/player.dart';
+import '../../data/models/training_session.dart';
 import '../comparison/comparison_screen.dart';
 
 class PlayerDetailsScreen extends StatelessWidget {
@@ -54,6 +57,14 @@ class _Overview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    InjuryReport? report;
+    for (final injury in injuryReports) {
+      if (injury.playerId == player.id) {
+        report = injury;
+        break;
+      }
+    }
+    final focusSessions = trainingSessions.where((session) => session.club == player.club).toList();
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
@@ -74,6 +85,39 @@ class _Overview extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        GlassCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.t('readiness'), style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Icon(report == null ? Icons.check_circle : Icons.warning_amber_rounded,
+                      color: report == null ? Colors.greenAccent : Colors.amberAccent),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(report == null ? l10n.t('injury_free') : l10n.t(report.statusKey),
+                            style: const TextStyle(fontWeight: FontWeight.bold)),
+                        Text(report == null
+                            ? l10n.t('fitness_ready')
+                            : '${l10n.t('return_expected')}: ${_formatDate(report!.returnDate)}'),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              if (report != null) ...[
+                const SizedBox(height: 8),
+                Text(report.description),
+              ],
+            ],
           ),
         ),
         const SizedBox(height: 16),
@@ -113,6 +157,21 @@ class _Overview extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
+        if (focusSessions.isNotEmpty)
+          GlassCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.t('training_sessions'), style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 12),
+                for (int i = 0; i < focusSessions.length; i++) ...[
+                  _TrainingFocusRow(session: focusSessions[i]),
+                  if (i != focusSessions.length - 1) const Divider(height: 24),
+                ],
+              ],
+            ),
+          ),
+        if (focusSessions.isNotEmpty) const SizedBox(height: 16),
         GlassCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -133,6 +192,55 @@ class _Overview extends StatelessWidget {
       ],
     );
   }
+}
+
+class _TrainingFocusRow extends StatelessWidget {
+  const _TrainingFocusRow({required this.session});
+
+  final TrainingSession session;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final date = _formatDateTime(session.dateTime);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(session.title, style: Theme.of(context).textTheme.titleSmall)),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                color: Colors.white.withOpacity(0.08),
+              ),
+              child: Text('${l10n.t('session_intensity')}: ${session.intensity}'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text('${l10n.t('training_focus')}: ${session.focus}'),
+        Text('${l10n.t('coach_notes')}: ${session.coachNote}', maxLines: 2, overflow: TextOverflow.ellipsis),
+        const SizedBox(height: 4),
+        Text(date, style: Theme.of(context).textTheme.bodySmall),
+      ],
+    );
+  }
+
+  String _formatDateTime(DateTime dateTime) {
+    final day = dateTime.day.toString().padLeft(2, '0');
+    final month = dateTime.month.toString().padLeft(2, '0');
+    final hour = dateTime.hour.toString().padLeft(2, '0');
+    final minute = dateTime.minute.toString().padLeft(2, '0');
+    return '$day/$month • $hour:$minute';
+  }
+}
+
+String _formatDate(DateTime date) {
+  final day = date.day.toString().padLeft(2, '0');
+  final month = date.month.toString().padLeft(2, '0');
+  return '$day/$month';
 }
 
 class _Stats extends StatelessWidget {

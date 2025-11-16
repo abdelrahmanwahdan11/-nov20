@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../models/injury_report.dart';
 import '../models/league.dart';
 import '../models/match.dart';
 import '../models/news_article.dart';
@@ -7,6 +8,7 @@ import '../models/player.dart';
 import '../models/standing.dart';
 import '../models/tactical_insight.dart';
 import '../models/team.dart';
+import '../models/training_session.dart';
 
 final leagues = [
   const League(
@@ -150,6 +152,42 @@ final players = [
   ),
 ];
 
+final injuryReports = [
+  InjuryReport(
+    id: 'injury-haaland',
+    playerId: 'haaland',
+    playerName: 'Erling Haaland',
+    type: 'Hamstring tightness',
+    statusKey: 'fitness_questionable',
+    severity: 'Day to day',
+    returnDate: DateTime.now().add(const Duration(days: 3)),
+    imageUrl: 'https://images.unsplash.com/photo-1521412644187-c49fa049e84d',
+    description: 'Medical staff managing sprint load after congested fixtures.',
+  ),
+  InjuryReport(
+    id: 'injury-mbappe',
+    playerId: 'mbappe',
+    playerName: 'Kylian Mbappé',
+    type: 'Ankle knock',
+    statusKey: 'fitness_ready',
+    severity: 'Monitoring',
+    returnDate: DateTime.now().add(const Duration(days: 1)),
+    imageUrl: 'https://images.unsplash.com/photo-1502877338535-766e1452684a',
+    description: 'Completed individual drills and expected to rejoin full session.',
+  ),
+  InjuryReport(
+    id: 'injury-bellingham',
+    playerId: 'bellingham',
+    playerName: 'Jude Bellingham',
+    type: 'Shoulder impact',
+    statusKey: 'fitness_out',
+    severity: '7 days',
+    returnDate: DateTime.now().add(const Duration(days: 7)),
+    imageUrl: 'https://images.unsplash.com/photo-1517927033932-b3d18e61fb3a',
+    description: 'Stabilisation phase underway with limited contact work.',
+  ),
+];
+
 final matches = List.generate(20, (index) {
   final teamA = teams[index % teams.length];
   final teamB = teams[(index + 1) % teams.length];
@@ -224,6 +262,39 @@ final tacticalInsights = [
     metric: 'xG conversion 1.34',
     changePercent: 0.9,
     positive: true,
+  ),
+];
+
+final trainingSessions = [
+  TrainingSession(
+    id: 'session-press',
+    title: 'Press triggers recalibration',
+    focus: 'High press choreography',
+    club: 'Man City',
+    dateTime: DateTime.now().add(const Duration(hours: 6)),
+    intensity: 'High',
+    imageUrl: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211',
+    coachNote: 'Two-touch rule inside the half-spaces to keep tempo sharp.',
+  ),
+  TrainingSession(
+    id: 'session-transition',
+    title: 'Madrid transition lab',
+    focus: 'Defensive to attacking switch',
+    club: 'Real Madrid',
+    dateTime: DateTime.now().add(const Duration(hours: 12)),
+    intensity: 'Medium',
+    imageUrl: 'https://images.unsplash.com/photo-1471295253337-3ceaaedca402',
+    coachNote: 'Wide forwards pin fullbacks before bursting inside lanes.',
+  ),
+  TrainingSession(
+    id: 'session-psg',
+    title: 'Paris finishing clinic',
+    focus: 'Final-third overloads',
+    club: 'PSG',
+    dateTime: DateTime.now().add(const Duration(hours: 18)),
+    intensity: 'Tactical',
+    imageUrl: 'https://images.unsplash.com/photo-1508609349937-5ec4ae374ebf',
+    coachNote: 'Alternate between cut-back and inverted runs every rep.',
   ),
 ];
 

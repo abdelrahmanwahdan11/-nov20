@@ -10,11 +10,13 @@ import '../../core/routes/app_router.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/gradient_background.dart';
 import '../../data/mock/mock_data.dart';
+import '../../data/models/injury_report.dart';
 import '../../data/models/live_ticker.dart';
 import '../../data/models/match.dart';
 import '../../data/models/player.dart';
 import '../../data/models/standing.dart';
 import '../../data/models/tactical_insight.dart';
+import '../../data/models/training_session.dart';
 import '../comparison/comparison_screen.dart';
 import '../matches/match_details_screen.dart';
 import '../news/news_screen.dart';
@@ -112,6 +114,8 @@ class _HomeExploreScreenState extends State<HomeExploreScreen> {
     final l10n = AppLocalizations.of(context);
     final featured = matches.first;
     final insights = tacticalInsights;
+    final injuries = injuryReports;
+    final sessions = trainingSessions;
     return GradientBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -259,6 +263,14 @@ class _HomeExploreScreenState extends State<HomeExploreScreen> {
                     ),
                   ],
                 ),
+                if (injuries.isNotEmpty) ...[
+                  const SizedBox(height: 24),
+                  _InjuryWatchSection(l10n: l10n, reports: injuries.take(4).toList()),
+                ],
+                if (sessions.isNotEmpty) ...[
+                  const SizedBox(height: 24),
+                  _TrainingTimelineSection(l10n: l10n, sessions: sessions.take(3).toList()),
+                ],
                 const SizedBox(height: 24),
                 _StandingsPreview(title: l10n.t('standings_snapshot')),
                 const SizedBox(height: 24),
@@ -357,6 +369,189 @@ class _HomeExploreScreenState extends State<HomeExploreScreen> {
         ),
       ),
     );
+  }
+}
+
+class _InjuryWatchSection extends StatelessWidget {
+  const _InjuryWatchSection({required this.l10n, required this.reports});
+
+  final AppLocalizations l10n;
+  final List<InjuryReport> reports;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.t('injury_watch'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 170,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: reports.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 16),
+            itemBuilder: (context, index) {
+              final report = reports[index];
+              final color = _statusColor(report.statusKey);
+              return SizedBox(
+                width: 240,
+                child: GlassCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          CircleAvatar(backgroundImage: NetworkImage(report.imageUrl)),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              report.playerName,
+                              style: const TextStyle(fontWeight: FontWeight.bold),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(18),
+                          color: color.withOpacity(0.15),
+                        ),
+                        child: Text(l10n.t(report.statusKey), style: TextStyle(color: color, fontWeight: FontWeight.bold)),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(report.type, style: Theme.of(context).textTheme.bodyMedium),
+                      const SizedBox(height: 4),
+                      Text('${l10n.t('return_expected')}: ${_formatDate(report.returnDate)}',
+                          style: Theme.of(context).textTheme.bodySmall),
+                      const SizedBox(height: 4),
+                      Text(report.description, maxLines: 2, overflow: TextOverflow.ellipsis),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Color _statusColor(String statusKey) {
+    switch (statusKey) {
+      case 'fitness_out':
+        return Colors.redAccent;
+      case 'fitness_questionable':
+        return Colors.amberAccent;
+      default:
+        return Colors.greenAccent;
+    }
+  }
+
+  String _formatDate(DateTime date) {
+    final day = date.day.toString().padLeft(2, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    return '$day/$month';
+  }
+}
+
+class _TrainingTimelineSection extends StatelessWidget {
+  const _TrainingTimelineSection({required this.l10n, required this.sessions});
+
+  final AppLocalizations l10n;
+  final List<TrainingSession> sessions;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.t('nova_lab'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 12),
+        ...sessions.map((session) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: GlassCard(
+                onTap: () => _openSessionSheet(context, session),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: Image.network(session.imageUrl, width: 64, height: 64, fit: BoxFit.cover),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(session.title, style: Theme.of(context).textTheme.titleMedium),
+                              Text('${session.club} • ${_formatDateTime(session.dateTime)}',
+                                  style: Theme.of(context).textTheme.bodySmall),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            color: Colors.white.withOpacity(0.08),
+                          ),
+                          child: Text('${l10n.t('session_intensity')}: ${session.intensity}'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text('${l10n.t('training_focus')}: ${session.focus}'),
+                    const SizedBox(height: 4),
+                    Text('${l10n.t('coach_notes')}: ${session.coachNote}', maxLines: 2, overflow: TextOverflow.ellipsis),
+                  ],
+                ),
+              ),
+            )),
+      ],
+    );
+  }
+
+  void _openSessionSheet(BuildContext context, TrainingSession session) {
+    final l10n = AppLocalizations.of(context);
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Padding(
+        padding: const EdgeInsets.all(24),
+        child: GlassCard(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(session.title, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 8),
+              Text('${session.club} • ${_formatDateTime(session.dateTime)}'),
+              const SizedBox(height: 12),
+              Text('${l10n.t('training_focus')}: ${session.focus}'),
+              const SizedBox(height: 8),
+              Text('${l10n.t('coach_notes')}: ${session.coachNote}'),
+              const SizedBox(height: 8),
+              Text('${l10n.t('session_intensity')}: ${session.intensity}'),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _formatDateTime(DateTime dateTime) {
+    final day = dateTime.day.toString().padLeft(2, '0');
+    final month = dateTime.month.toString().padLeft(2, '0');
+    final hour = dateTime.hour.toString().padLeft(2, '0');
+    final minute = dateTime.minute.toString().padLeft(2, '0');
+    return '$day/$month • $hour:$minute';
   }
 }
 
