@@ -16,6 +16,7 @@ import '../../data/models/injury_report.dart';
 import '../../data/models/live_ticker.dart';
 import '../../data/models/match.dart';
 import '../../data/models/momentum_report.dart';
+import '../../data/models/season_award.dart';
 import '../../data/models/season_story.dart';
 import '../../data/models/player.dart';
 import '../../data/models/standing.dart';
@@ -136,6 +137,59 @@ class _HomeExploreScreenState extends State<HomeExploreScreen> {
     );
   }
 
+  void _openAwardSheet(SeasonAward award) {
+    final l10n = AppLocalizations.of(context);
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.all(24),
+          child: GlassCard(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    CircleAvatar(backgroundImage: NetworkImage(award.imageUrl)),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l10n.t(award.titleKey), style: Theme.of(context).textTheme.titleMedium),
+                          Text(award.winnerName, style: Theme.of(context).textTheme.bodySmall),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        color: award.accentColor.withOpacity(0.2),
+                      ),
+                      child: Text('${l10n.t(award.highlightLabelKey)} ${award.highlightValue}'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(l10n.t(award.descriptionKey)),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(child: Text('${l10n.t(award.metricLabelKey)}: ${award.metricValue}')),
+                    TextButton(onPressed: () {}, child: Text(l10n.t('award_learn_more'))),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -146,6 +200,7 @@ class _HomeExploreScreenState extends State<HomeExploreScreen> {
     final List<FanPulse> polls = fanPulsePolls;
     final formReports = momentumReports;
     final journeys = seasonStories;
+    final honors = seasonAwards;
     return GradientBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -353,6 +408,14 @@ class _HomeExploreScreenState extends State<HomeExploreScreen> {
                     l10n: l10n,
                     stories: journeys.take(3).toList(),
                     onStoryTap: _openJourneySheet,
+                  ),
+                ],
+                if (honors.isNotEmpty) ...[
+                  const SizedBox(height: 24),
+                  _SeasonHonorsSection(
+                    l10n: l10n,
+                    awards: honors.take(4).toList(),
+                    onAwardTap: _openAwardSheet,
                   ),
                 ],
                 const SizedBox(height: 24),
@@ -1281,6 +1344,138 @@ class _SeasonJourneyCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _SeasonHonorsSection extends StatelessWidget {
+  const _SeasonHonorsSection({required this.l10n, required this.awards, required this.onAwardTap});
+
+  final AppLocalizations l10n;
+  final List<SeasonAward> awards;
+  final ValueChanged<SeasonAward> onAwardTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.t('season_awards'),
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(l10n.t('season_awards_subtitle'), style: Theme.of(context).textTheme.bodySmall),
+                ],
+              ),
+            ),
+            Icon(Icons.emoji_events, color: Theme.of(context).colorScheme.primary),
+          ],
+        ),
+        const SizedBox(height: 12),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: awards
+                .map(
+                  (award) => Padding(
+                    padding: const EdgeInsets.only(right: 16),
+                    child: _SeasonHonorCard(
+                      award: award,
+                      l10n: l10n,
+                      onTap: () => onAwardTap(award),
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SeasonHonorCard extends StatelessWidget {
+  const _SeasonHonorCard({required this.award, required this.l10n, required this.onTap});
+
+  final SeasonAward award;
+  final AppLocalizations l10n;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: SizedBox(
+        width: 260,
+        child: GlassCard(
+          child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              height: 120,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                gradient: LinearGradient(colors: [award.accentColor, award.accentColor.withOpacity(0.3)]),
+              ),
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: Image.network(award.imageUrl, fit: BoxFit.cover, color: Colors.black26, colorBlendMode: BlendMode.darken),
+                    ),
+                  ),
+                  Align(
+                    alignment: Alignment.bottomLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(
+                        award.winnerName,
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(l10n.t(award.titleKey), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 4),
+            Text(l10n.t(award.descriptionKey), maxLines: 2, overflow: TextOverflow.ellipsis),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: award.accentColor.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text('${l10n.t(award.highlightLabelKey)} ${award.highlightValue}'),
+                ),
+                const Spacer(),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(l10n.t(award.metricLabelKey), style: Theme.of(context).textTheme.bodySmall),
+                    Text(award.metricValue, style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -4,6 +4,7 @@ import '../../core/localization/app_localizations.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/gradient_background.dart';
 import '../../data/mock/mock_data.dart';
+import '../../data/models/season_award.dart';
 import '../../data/models/season_story.dart';
 import '../../data/models/team.dart';
 import '../comparison/comparison_screen.dart';
@@ -90,9 +91,16 @@ class _RankingTab extends StatelessWidget {
     } catch (_) {
       journey = null;
     }
+    final honors = fetchAwardsForWinner(club.id)
+        .where((award) => award.winnerType == SeasonAwardType.club)
+        .toList();
     final children = <Widget>[];
     if (journey != null) {
       children.add(_SeasonStoryPanel(story: journey!, l10n: l10n));
+      children.add(const SizedBox(height: 16));
+    }
+    if (honors.isNotEmpty) {
+      children.add(_ClubHonorPanel(honors: honors, l10n: l10n));
       children.add(const SizedBox(height: 16));
     }
     for (final row in leagueRows) {
@@ -238,6 +246,57 @@ class _SeasonStoryPanel extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ClubHonorPanel extends StatelessWidget {
+  const _ClubHonorPanel({required this.honors, required this.l10n});
+
+  final List<SeasonAward> honors;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.t('club_honors'), style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 12),
+          ...honors.map(
+            (award) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      gradient: LinearGradient(colors: [award.accentColor, award.accentColor.withOpacity(0.4)]),
+                    ),
+                    child: const Icon(Icons.emoji_events, color: Colors.white),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.t(award.titleKey), style: const TextStyle(fontWeight: FontWeight.bold)),
+                        Text('${l10n.t(award.highlightLabelKey)} ${award.highlightValue}'),
+                      ],
+                    ),
+                  ),
+                  Text('${l10n.t(award.metricLabelKey)}\n${award.metricValue}',
+                      textAlign: TextAlign.right,
+                      style: Theme.of(context).textTheme.bodySmall),
+                ],
+              ),
             ),
           ),
         ],

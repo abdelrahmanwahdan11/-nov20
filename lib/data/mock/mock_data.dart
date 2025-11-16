@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:flutter/material.dart';
+
 import '../models/broadcast_link.dart';
 import '../models/fan_pulse.dart';
 import '../models/injury_report.dart';
@@ -8,6 +10,7 @@ import '../models/match.dart';
 import '../models/momentum_report.dart';
 import '../models/news_article.dart';
 import '../models/player.dart';
+import '../models/season_award.dart';
 import '../models/season_story.dart';
 import '../models/standing.dart';
 import '../models/tactical_insight.dart';
@@ -413,6 +416,65 @@ final seasonStories = [
   ),
 ];
 
+final seasonAwards = [
+  SeasonAward(
+    id: 'award-potm-haaland',
+    titleKey: 'award_potm_title',
+    descriptionKey: 'award_potm_desc',
+    highlightLabelKey: 'award_highlight_goals',
+    highlightValue: '9',
+    metricLabelKey: 'award_metric_conversion',
+    metricValue: '42%',
+    winnerId: players[0].id,
+    winnerName: players[0].name,
+    winnerType: SeasonAwardType.player,
+    imageUrl: players[0].photoUrl,
+    accentColor: const Color(0xFFFF4B55),
+  ),
+  SeasonAward(
+    id: 'award-playmaker-bellingham',
+    titleKey: 'award_playmaker_title',
+    descriptionKey: 'award_playmaker_desc',
+    highlightLabelKey: 'award_highlight_chances',
+    highlightValue: '14',
+    metricLabelKey: 'award_metric_chances',
+    metricValue: '3.1 xA',
+    winnerId: players[2].id,
+    winnerName: players[2].name,
+    winnerType: SeasonAwardType.player,
+    imageUrl: players[2].photoUrl,
+    accentColor: const Color(0xFF2CD9FF),
+  ),
+  SeasonAward(
+    id: 'award-club-mancity',
+    titleKey: 'award_club_title',
+    descriptionKey: 'award_club_desc',
+    highlightLabelKey: 'award_highlight_clean_sheets',
+    highlightValue: '4',
+    metricLabelKey: 'award_metric_press',
+    metricValue: 'PPDA 7.5',
+    winnerId: teams[0].id,
+    winnerName: teams[0].name,
+    winnerType: SeasonAwardType.club,
+    imageUrl: teams[0].logoUrl,
+    accentColor: const Color(0xFF24C7D9),
+  ),
+  SeasonAward(
+    id: 'award-club-psg',
+    titleKey: 'award_attack_title',
+    descriptionKey: 'award_attack_desc',
+    highlightLabelKey: 'award_highlight_goals',
+    highlightValue: '13',
+    metricLabelKey: 'award_metric_finalthird',
+    metricValue: 'xG 2.6',
+    winnerId: teams[2].id,
+    winnerName: teams[2].name,
+    winnerType: SeasonAwardType.club,
+    imageUrl: teams[2].logoUrl,
+    accentColor: const Color(0xFFF9D23B),
+  ),
+];
+
 final broadcastLinks = [
   const BroadcastLink(
     id: 'broadcast-1',
@@ -506,4 +568,19 @@ List<FanPulse> fetchFanPulseForMatch(String matchId) {
 
 List<BroadcastLink> fetchBroadcastLinks(String matchId) {
   return broadcastLinks.where((link) => link.matchId == matchId).toList();
+}
+
+List<SeasonAward> fetchAwards({SeasonAwardType? type, int? take}) {
+  Iterable<SeasonAward> list = seasonAwards;
+  if (type != null) {
+    list = list.where((award) => award.winnerType == type);
+  }
+  if (take != null) {
+    list = list.take(take);
+  }
+  return list.toList();
+}
+
+List<SeasonAward> fetchAwardsForWinner(String winnerId) {
+  return seasonAwards.where((award) => award.winnerId == winnerId).toList();
 }

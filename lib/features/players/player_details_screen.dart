@@ -1,3 +1,5 @@
+import 'dart:ui' show FontFeature;
+
 import 'package:flutter/material.dart';
 
 import '../../core/localization/app_localizations.dart';
@@ -5,6 +7,7 @@ import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/gradient_background.dart';
 import '../../data/mock/mock_data.dart';
 import '../../data/models/injury_report.dart';
+import '../../data/models/season_award.dart';
 import '../../data/models/player.dart';
 import '../../data/models/training_session.dart';
 import '../comparison/comparison_screen.dart';
@@ -65,6 +68,9 @@ class _Overview extends StatelessWidget {
       }
     }
     final focusSessions = trainingSessions.where((session) => session.club == player.club).toList();
+    final honors = fetchAwardsForWinner(player.id)
+        .where((award) => award.winnerType == SeasonAwardType.player)
+        .toList();
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
@@ -141,6 +147,29 @@ class _Overview extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
+        if (honors.isNotEmpty)
+          GlassCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.t('player_honors'), style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: honors
+                      .map((award) => _PlayerHonorChip(
+                            title: l10n.t(award.titleKey),
+                            subtitle: '${l10n.t(award.highlightLabelKey)} ${award.highlightValue}',
+                            metric: '${l10n.t(award.metricLabelKey)} ${award.metricValue}',
+                            color: award.accentColor,
+                          ))
+                      .toList(),
+                ),
+              ],
+            ),
+          ),
+        if (honors.isNotEmpty) const SizedBox(height: 16),
         GlassCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -234,6 +263,43 @@ class _TrainingFocusRow extends StatelessWidget {
     final hour = dateTime.hour.toString().padLeft(2, '0');
     final minute = dateTime.minute.toString().padLeft(2, '0');
     return '$day/$month • $hour:$minute';
+  }
+}
+
+class _PlayerHonorChip extends StatelessWidget {
+  const _PlayerHonorChip({
+    required this.title,
+    required this.subtitle,
+    required this.metric,
+    required this.color,
+  });
+
+  final String title;
+  final String subtitle;
+  final String metric;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 160,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        gradient: LinearGradient(colors: [color.withOpacity(0.25), color.withOpacity(0.05)]),
+        border: Border.all(color: color.withOpacity(0.4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 4),
+          Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 8),
+          Text(metric, style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
+        ],
+      ),
+    );
   }
 }
 
