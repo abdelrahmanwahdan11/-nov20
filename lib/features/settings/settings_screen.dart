@@ -73,6 +73,12 @@ class SettingsScreen extends StatelessWidget {
               ],
             ),
             SwitchListTile(
+              title: Text(l10n.t('compact_mode')),
+              subtitle: Text(l10n.t('compact_mode_subtitle')),
+              value: AppState.theme.compactMode,
+              onChanged: (value) => AppState.theme.updateCompactMode(value),
+            ),
+            SwitchListTile(
               title: Text(l10n.t('reduce_motion')),
               value: AppState.theme.reduceAnimations,
               onChanged: (value) => AppState.theme.updateReduceAnimations(value),

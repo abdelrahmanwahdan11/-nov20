@@ -10,10 +10,12 @@ class ThemeController extends ChangeNotifier {
   ThemeMode _themeMode = ThemeMode.system;
   Color _primaryColor = AppTheme.primaryDefault;
   bool _reduceAnimations = false;
+  bool _compactMode = false;
 
   ThemeMode get themeMode => _themeMode;
   Color get primaryColor => _primaryColor;
   bool get reduceAnimations => _reduceAnimations;
+  bool get compactMode => _compactMode;
 
   Future<void> load() async {
     final mode = _prefs.getString('theme_mode');
@@ -23,6 +25,7 @@ class ThemeController extends ChangeNotifier {
       _primaryColor = Color(color);
     }
     _reduceAnimations = _prefs.getBool('reduce_animations') ?? false;
+    _compactMode = _prefs.getBool('compact_mode') ?? false;
     notifyListeners();
   }
 
@@ -44,6 +47,12 @@ class ThemeController extends ChangeNotifier {
   Future<void> updateReduceAnimations(bool value) async {
     _reduceAnimations = value;
     await _prefs.setBool('reduce_animations', value);
+    notifyListeners();
+  }
+
+  Future<void> updateCompactMode(bool value) async {
+    _compactMode = value;
+    await _prefs.setBool('compact_mode', value);
     notifyListeners();
   }
 

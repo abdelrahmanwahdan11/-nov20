@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:ui' show FontFeature;
+
 import 'package:flutter/material.dart';
 import 'package:iconly/iconly.dart';
 
@@ -11,6 +14,7 @@ import '../../data/models/live_ticker.dart';
 import '../../data/models/match.dart';
 import '../../data/models/player.dart';
 import '../../data/models/standing.dart';
+import '../../data/models/tactical_insight.dart';
 import '../comparison/comparison_screen.dart';
 import '../matches/match_details_screen.dart';
 import '../news/news_screen.dart';
@@ -27,23 +31,87 @@ class HomeExploreScreen extends StatefulWidget {
 
 class _HomeExploreScreenState extends State<HomeExploreScreen> {
   late final LiveTickerController _tickerController;
+  late final PageController _insightController;
+  Timer? _insightTimer;
+  int _insightIndex = 0;
 
   @override
   void initState() {
     super.initState();
     _tickerController = LiveTickerController(matches.first);
+    _insightController = PageController(viewportFraction: 0.88);
+    if (tacticalInsights.isNotEmpty) {
+      _insightTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+        if (!mounted) return;
+        final next = (_insightIndex + 1) % tacticalInsights.length;
+        _insightController.animateToPage(
+          next,
+          duration: const Duration(milliseconds: 500),
+          curve: Curves.easeOutCubic,
+        );
+        setState(() => _insightIndex = next);
+      });
+    }
   }
 
   @override
   void dispose() {
     _tickerController.dispose();
+    _insightController.dispose();
+    _insightTimer?.cancel();
     super.dispose();
+  }
+
+  void _openInsightSheet(TacticalInsight insight) {
+    final l10n = AppLocalizations.of(context);
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.all(24),
+          child: GlassCard(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.t('insight_sheet_title'), style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 12),
+                Text(l10n.t(insight.titleKey), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                Text(l10n.t(insight.descriptionKey)),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    CircleAvatar(backgroundImage: NetworkImage(insight.badgeUrl)),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(insight.teamName, style: Theme.of(context).textTheme.bodyLarge)),
+                    Chip(
+                      backgroundColor: (insight.positive ? Colors.green : Colors.red).withOpacity(0.2),
+                      label: Text(
+                        '${insight.changePercent > 0 ? '+' : ''}${insight.changePercent.toStringAsFixed(1)}%',
+                        style: TextStyle(color: insight.positive ? Colors.greenAccent : Colors.redAccent),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(insight.metric, style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
+                const SizedBox(height: 16),
+                Text(l10n.t('insight_sheet_cta'), style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final featured = matches.first;
+    final insights = tacticalInsights;
     return GradientBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -194,6 +262,16 @@ class _HomeExploreScreenState extends State<HomeExploreScreen> {
                 const SizedBox(height: 24),
                 _StandingsPreview(title: l10n.t('standings_snapshot')),
                 const SizedBox(height: 24),
+                if (insights.isNotEmpty)
+                  _TacticalInsightsDeck(
+                    l10n: l10n,
+                    insights: insights,
+                    controller: _insightController,
+                    currentIndex: _insightIndex,
+                    onPageChanged: (value) => setState(() => _insightIndex = value),
+                    onInsightTap: _openInsightSheet,
+                  ),
+                if (insights.isNotEmpty) const SizedBox(height: 24),
                 _SpotlightCarousel(title: l10n.t('spotlight_players')),
                 const SizedBox(height: 24),
                 GlassCard(
@@ -394,6 +472,134 @@ class _LiveTickerStrip extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _TacticalInsightsDeck extends StatelessWidget {
+  const _TacticalInsightsDeck({
+    required this.l10n,
+    required this.insights,
+    required this.controller,
+    required this.currentIndex,
+    required this.onPageChanged,
+    required this.onInsightTap,
+  });
+
+  final AppLocalizations l10n;
+  final List<TacticalInsight> insights;
+  final PageController controller;
+  final int currentIndex;
+  final ValueChanged<int> onPageChanged;
+  final ValueChanged<TacticalInsight> onInsightTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.t('tactical_trends'), style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+                  Text(l10n.t('tactical_feed'), style: textTheme.bodySmall),
+                ],
+              ),
+            ),
+            Chip(
+              label: Text(l10n.t('insight_auto')),
+              backgroundColor: Colors.white.withOpacity(0.1),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 180,
+          child: PageView.builder(
+            controller: controller,
+            onPageChanged: onPageChanged,
+            itemCount: insights.length,
+            itemBuilder: (context, index) {
+              final insight = insights[index];
+              return Padding(
+                padding: EdgeInsets.only(right: Directionality.of(context) == TextDirection.ltr ? 16 : 0, left: Directionality.of(context) == TextDirection.rtl ? 16 : 0),
+                child: GlassCard(
+                  onTap: () => onInsightTap(insight),
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          CircleAvatar(backgroundImage: NetworkImage(insight.badgeUrl)),
+                          const SizedBox(width: 12),
+                          Expanded(child: Text(insight.teamName, style: textTheme.titleMedium)),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(20),
+                              color: (insight.positive ? Colors.green : Colors.red).withOpacity(0.2),
+                            ),
+                            child: Text(
+                              '${insight.changePercent > 0 ? '+' : ''}${insight.changePercent.toStringAsFixed(1)}%',
+                              style: TextStyle(color: insight.positive ? Colors.greenAccent : Colors.redAccent, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const Spacer(),
+                      Text(l10n.t(insight.titleKey), style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 4),
+                      Text(l10n.t(insight.descriptionKey), maxLines: 2, overflow: TextOverflow.ellipsis),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Container(
+                              height: 6,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(999),
+                                gradient: LinearGradient(
+                                  colors: insight.positive
+                                      ? [Colors.greenAccent.withOpacity(0.2), Colors.greenAccent]
+                                      : [Colors.redAccent.withOpacity(0.2), Colors.redAccent],
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Text(insight.metric, style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (int i = 0; i < insights.length; i++)
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                height: 6,
+                width: i == currentIndex ? 36 : 10,
+                decoration: BoxDecoration(
+                  color: i == currentIndex ? Colors.white : Colors.white24,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

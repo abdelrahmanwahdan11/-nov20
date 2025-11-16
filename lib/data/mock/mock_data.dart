@@ -5,6 +5,7 @@ import '../models/match.dart';
 import '../models/news_article.dart';
 import '../models/player.dart';
 import '../models/standing.dart';
+import '../models/tactical_insight.dart';
 import '../models/team.dart';
 
 final leagues = [
@@ -192,6 +193,39 @@ final news = List.generate(15, (index) {
     body: body,
   );
 });
+
+final tacticalInsights = [
+  TacticalInsight(
+    id: 'pressing',
+    titleKey: 'insight_pressing_title',
+    descriptionKey: 'insight_pressing_sub',
+    teamName: teams.first.name,
+    badgeUrl: teams.first.logoUrl,
+    metric: 'PPDA 7.2',
+    changePercent: -2.3,
+    positive: true,
+  ),
+  TacticalInsight(
+    id: 'transitions',
+    titleKey: 'insight_transitions_title',
+    descriptionKey: 'insight_transitions_sub',
+    teamName: teams[1].name,
+    badgeUrl: teams[1].logoUrl,
+    metric: 'Direct speed +18%',
+    changePercent: 1.8,
+    positive: true,
+  ),
+  TacticalInsight(
+    id: 'finishing',
+    titleKey: 'insight_finishing_title',
+    descriptionKey: 'insight_finishing_sub',
+    teamName: teams[2].name,
+    badgeUrl: teams[2].logoUrl,
+    metric: 'xG conversion 1.34',
+    changePercent: 0.9,
+    positive: true,
+  ),
+];
 
 final standingsByLeague = {
   for (final league in leagues)
