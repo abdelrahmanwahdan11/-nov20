@@ -8,6 +8,7 @@ import '../../data/models/player.dart';
 import '../../data/models/team.dart';
 import '../clubs/club_details_screen.dart';
 import '../matches/match_details_screen.dart';
+import '../news/news_detail_screen.dart';
 import '../players/player_details_screen.dart';
 
 class GlobalSearchDelegate extends SearchDelegate<void> {
@@ -297,6 +298,15 @@ class GlobalSearchDelegate extends SearchDelegate<void> {
             Text(article.title, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             Text(article.summary),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                close(context, null);
+                Navigator.of(context).pushNamed(NewsDetailScreen.routeName, arguments: article);
+              },
+              child: Text(l10n.t('news_read_full')),
+            ),
           ],
         ),
       ),

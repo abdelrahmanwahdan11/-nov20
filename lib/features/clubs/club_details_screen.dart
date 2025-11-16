@@ -81,19 +81,21 @@ class _RankingTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final leagueRows = fetchStandingsByLeague(club.league);
     return ListView.builder(
       padding: const EdgeInsets.all(16),
-      itemCount: standings.length,
+      itemCount: leagueRows.length,
       itemBuilder: (context, index) {
-        final row = standings[index];
+        final row = leagueRows[index];
+        final isClub = row.teamName.contains(club.name);
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: GlassCard(
             child: ListTile(
-              tileColor: Colors.transparent,
               title: Text(row.teamName),
               leading: Text('${row.position}'),
               trailing: Text('${row.points} pts'),
+              tileColor: isClub ? Colors.white12 : Colors.transparent,
             ),
           ),
         );

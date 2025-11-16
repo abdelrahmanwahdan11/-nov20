@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/controllers/navigation_controller.dart';
 import '../../data/models/match.dart';
+import '../../data/models/news_article.dart';
 import '../../data/models/player.dart';
 import '../../data/models/team.dart';
 import '../../features/auth/forgot_password_screen.dart';
@@ -15,6 +16,7 @@ import '../../features/onboarding/presentation/screens/onboarding_story_screen.d
 import '../../features/players/player_details_screen.dart';
 import '../../features/shell/main_shell.dart';
 import '../../features/splash/splash_screen.dart';
+import '../../features/news/news_detail_screen.dart';
 
 class AppRouter {
   static NavigationController? navController;
@@ -50,6 +52,11 @@ class AppRouter {
       case ComparisonScreen.routeName:
         return _buildSharedAxis(
           ComparisonScreen(initialPayload: settings.arguments),
+          settings,
+        );
+      case NewsDetailScreen.routeName:
+        return _buildSharedAxis(
+          NewsDetailScreen(article: settings.arguments as NewsArticle),
           settings,
         );
       default:

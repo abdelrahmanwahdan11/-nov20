@@ -167,6 +167,18 @@ final matches = List.generate(20, (index) {
 
 final news = List.generate(15, (index) {
   final categories = ['Latest', 'Transfer', 'Top News'];
+  final tagsPool = [
+    ['Live', 'Trending'],
+    ['Transfer', 'Rumor'],
+    ['Tactics', 'Insight'],
+    ['Injury', 'Medical'],
+    ['Records', 'Analytics'],
+  ];
+  final body = [
+    'Analysts around Europe expect brave lineups with glass dashboards guiding decisions.',
+    'Nova insiders report that both managers will rotate wing-backs to chase the overload.',
+    'AI-powered scouts flagged midfield matchups as the true battleground for supremacy.',
+  ];
   return NewsArticle(
     id: 'news-$index',
     title: 'Galactic derby set for fireworks #$index',
@@ -175,20 +187,39 @@ final news = List.generate(15, (index) {
     source: 'Nova Desk',
     timeAgo: '${index + 1}h',
     summary: 'Clubs prepare unique tactical plans for another spectacular match day.',
+    readMinutes: 3 + index % 4,
+    tags: tagsPool[index % tagsPool.length],
+    body: body,
   );
 });
 
-final standings = List.generate(10, (index) {
-  return Standing(
-    position: index + 1,
-    teamName: teams[index % teams.length].name,
-    played: 30 + index,
-    wins: 20 - index,
-    draws: index,
-    losses: 5,
-    points: 65 - index,
-  );
-});
+final standingsByLeague = {
+  for (final league in leagues)
+    league.name: List.generate(10, (index) {
+      final seedTeam = teams[index % teams.length];
+      final wins = 22 - index;
+      final draws = 5 + index % 3;
+      final losses = 3 + index % 2;
+      final goalsFor = 60 - index * 2 + index % 4;
+      final goalsAgainst = 25 + index;
+      final form = ['W', 'W', 'D', 'L', 'W']..shuffle();
+      return Standing(
+        position: index + 1,
+        teamName: '${seedTeam.name} ${league.name.substring(0, 1)}$index',
+        league: league.name,
+        played: 30 + index,
+        wins: wins.clamp(0, 38),
+        draws: draws,
+        losses: losses,
+        points: (wins * 3) + draws,
+        goalsFor: goalsFor,
+        goalsAgainst: goalsAgainst,
+        form: form.take(5).join(' '),
+      );
+    }),
+};
+
+final standings = standingsByLeague.values.first;
 
 List<Match> fetchMatches({int page = 0, int limit = 6}) {
   final start = page * limit;
@@ -211,4 +242,13 @@ List<NewsArticle> fetchNews({int page = 0, int limit = 5}) {
   final end = (start + limit).clamp(0, list.length);
   if (start >= list.length) return [];
   return list.sublist(start, end);
+}
+
+List<Standing> fetchStandingsByLeague(String league) {
+  final rows = standingsByLeague[league] ?? standingsByLeague.values.first;
+  return List<Standing>.from(rows);
+}
+
+List<NewsArticle> fetchRelatedNews(String excludeId, {int take = 3}) {
+  return news.where((article) => article.id != excludeId).take(take).toList();
 }

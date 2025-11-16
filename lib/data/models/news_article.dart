@@ -7,6 +7,9 @@ class NewsArticle {
     required this.source,
     required this.timeAgo,
     required this.summary,
+    this.readMinutes = 4,
+    this.tags = const <String>[],
+    this.body = const <String>[],
   });
 
   final String id;
@@ -16,4 +19,7 @@ class NewsArticle {
   final String source;
   final String timeAgo;
   final String summary;
+  final int readMinutes;
+  final List<String> tags;
+  final List<String> body;
 }
